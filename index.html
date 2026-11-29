@@ -2922,13 +2922,16 @@ function animate() {
           if (ai.hp < 80 && dk > 25 && !ai.cdE) { ai.cdE = true; ai.isCastingGui = true; ai.parts.c00lguiTab.visible = true; safeTimeout(function(){ if (ai.alive && ai.isCastingGui) { ai.isCastingGui = false; ai.parts.c00lguiTab.visible = false; const fs = getFarthestSpawn(ai.position); ai.position.set(fs.x, 0, fs.z); } safeTimeout(function(){ ai.cdE = false; }, 50000); }, 5500); }
        } else if (ai.isShed) {
           if (dk < 7.0 && !ai.cdQ && nearK && nearK.state === "IDLE") {
-            ai.cdQ = true;
+           ai.cdQ = true;
             ai.lookAt(nearK.position.x, 0, nearK.position.z); ai.rotation.y += Math.PI;
             playShedSlashAnim(ai, function(hitSet){
               if (!hitSet.has(nearK) && nearK.state !== "STUNNED" && checkShedHitbox(ai, nearK, 7.5)) {
                 hitSet.add(nearK);
-                if (nearK.kType === "Noli") { playSFXWithFallback(sfx.noliStun, function(){ playSFX(sfx.shedHit); }); clearObservantVisuals(); resetCharPose(nearK); if (nearK.parts.noliStar) nearK.parts.noliStar.scale.set(1,1,1); }
-                else playSFX(sfx.shedHit);
+                playSFXWithFallback(sfx.shedHit, function(){ playSynthTone(130, 0.25, "sawtooth", 0.26); });
+                if (nearK.kType === "Noli") {
+                  playSFX(sfx.noliStun);
+                  clearObservantVisuals(); resetCharPose(nearK); if (nearK.parts.noliStar) nearK.parts.noliStar.scale.set(1,1,1);
+                }
                 nearK.state = "STUNNED"; nearK.isSlamming = false; nearK.parts.head.rotation.x = 0.5;
                 showToast("SHEDLETSKY AI STUN KILLER (3s)!", "#fc0");
                 safeTimeout(function(){ if (nearK.state === "STUNNED") { nearK.state = "IDLE"; nearK.parts.head.rotation.x = 0; } }, 3000);
@@ -2937,6 +2940,16 @@ function animate() {
             safeTimeout(function(){ ai.cdQ = false; }, 40000);
           }
           if (ai.hp < 70 && !ai.cdE) { ai.cdE = true; ai.hp = Math.min(100, ai.hp + 30); safeTimeout(function(){ ai.cdE = false; }, 70000); }
+        } else {
+          if (dk < 10 && !ai.cdE && !ai.isInvulnerable) { ai.cdE = true; ai.isInvulnerable = true; setPartCol(ai.parts.torso, 0x4a5568); safeTimeout(function(){ ai.isInvulnerable = false; setPartCol(ai.parts.torso, 0x0d69ac); safeTimeout(function(){ ai.cdE = false; }, 44000); }, 5000); }
+          if (ai.hp < 60 && !ai.cdQ) { ai.cdQ = true; ai.hp = Math.min(100, ai.hp + 20); const nParts = [ai.parts.torso, ai.parts.head, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg]; nParts.forEach(function(p){ setPartOp(p, 0.2); }); safeTimeout(function(){ nParts.forEach(function(p){ setPartOp(p, 1); }); safeTimeout(function(){ ai.cdQ = false; }, 40000); }, 7000); }
+        }
+        let as = (dk < 35 || ai.isHighlighted) ? 0.21 : 0.14;
+        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
+        if (ai.isInvulnerable) as = 0.1;
+        if ((dk < 35 || ai.isHighlighted) && nearK) {
+          const ax = ai.position.x - nearK.position.x, az = ai.position.z - nearK.position.z, d = Math.sqrt(ax * ax + az * az);
+          moveAISmart(ai, ax / d, az / d, as); ai.lookAt(ai.position.x + ax, 0, ai.position.z + az); ai.rotation.y += Math.PI; animateWalkingLimbs(ai, 0.24);
         } else {
           if (!ai.assignedGen || ai.assignedGen.done) ai.assignedGen = pickRandomIncompleteGen();
           const tg = ai.assignedGen;
