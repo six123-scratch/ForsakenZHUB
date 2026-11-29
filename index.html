@@ -335,7 +335,11 @@ window.onerror = function(msg, url, line, col) {
 
 <audio id="audio-lobby" loop preload="auto"><source src="lobby_ambience.mp3" type="audio/mpeg"></audio>
 <audio id="audio-emote-wave" loop preload="auto"><source src="emote_wave.mp3" type="audio/mpeg"><source src="wave.mp3" type="audio/mpeg"></audio>
-<audio id="audio-emote-gangnam" loop preload="auto"><source src="emote_gangnam.mp3" type="audio/mpeg"><source src="gangnam.mp3" type="audio/mpeg"></audio>
+<audio id="audio-emote-gangnam" loop preload="auto">
+  <source src="gangnam_style.mp3">
+  <source src="emote_gangnam.mp3">
+  <source src="gangnam.mp3">
+</audio>
 <audio id="audio-intro-c00l" preload="auto"><source src="c00lkidd_intro.mp3" type="audio/mpeg"><source src="intro_c00lkidd.mp3" type="audio/mpeg"></audio>
 <audio id="audio-intro-1x" preload="auto"><source src="1x_intro.mp3" type="audio/mpeg"><source src="intro_1x.mp3" type="audio/mpeg"><source src="1x1x1x1_intro.mp3" type="audio/mpeg"></audio>
 <audio id="audio-outro-c00l" preload="auto"><source src="c00lkidd_outro.mp3" type="audio/mpeg"><source src="outro_c00lkidd.mp3" type="audio/mpeg"></audio>
@@ -390,8 +394,8 @@ window.onerror = function(msg, url, line, col) {
 <audio id="sfx-entangle" preload="auto"><source src="entanglement.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-unstable" preload="auto"><source src="unstable_eye.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-rejuv" preload="auto"><source src="rejuvenate.mp3" type="audio/mpeg"></audio>
-<audio id="sfx-shed-swing" preload="auto"><source src="shed_swing.mp3" type="audio/mpeg"></audio>
-<audio id="sfx-shed-hit" preload="auto"><source src="shed_hit.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-Shed-swing" preload="auto"><source src="shed_swing.mp3" type="audio/mpeg"><source src="shedletsky_swing.mp3" type="audio/mpeg"><source src="sword_swing.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-Shed-hit" preload="auto"><source src="shed_hit.mp3" type="audio/mpeg"><source src="shedletsky_hit.mp3" type="audio/mpeg"><source src="sword_hit.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-shed-eat" preload="auto"><source src="shed_eat.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-override" preload="auto"><source src="override.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-corrupt" preload="auto"><source src="corrupt.mp3" type="audio/mpeg"></audio>
@@ -1646,17 +1650,61 @@ function playKillerSlashAnim(k) {
     }, 260);
   }, k.kType === "1x1x1x1" ? 190 : 120);
 }
-function playShedSlashAnim(char) {
-  playSFX(sfx.shedSwing); char.isAttackAnim = true; char.parts.torso.rotation.y = -0.4; char.parts.rArm.rotation.x = -1.1;
-  safeTimeout(function(){
-    if (!char.alive) { char.isAttackAnim = false; return; }
-    char.parts.torso.rotation.y = 0.5; char.parts.rArm.rotation.x = 1.9;
-    const arc = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.4, 2.5), new THREE.MeshBasicMaterial({ color: 0xffdd00, transparent: true, opacity: 0.7 }));
-    const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), char.rotation.y);
-    arc.position.copy(char.position).addScaledVector(fwd, 3.2); arc.position.y = 3; arc.rotation.y = char.rotation.y; scene.add(arc); tempObjects.push(arc);
-    safeTimeout(function(){ scene.remove(arc); }, 220);
-    safeTimeout(function(){ char.isAttackAnim = false; char.parts.torso.rotation.y = 0; char.parts.rArm.rotation.x = 0; }, 300);
-  }, 550);
+function checkShedHitbox(char, k, len) {
+  if (len === undefined) len = 7.5;
+  const r = k.position.clone().sub(char.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -char.rotation.y);
+  return Math.abs(r.x) <= 2.5 && r.y >= -1 && r.y <= 5.5 && r.z <= 1.2 && r.z >= -len;
+}
+function playShedSlashAnim(char, onActiveSwing) {
+  playSFX(sfx.shedSwing);
+  char.isAttackAnim = true;
+  let elapsed = 0, hitboxShown = false, hbMesh = null;
+  const hitSet = new Set();
+  const animInt = safeInterval(function(){
+    elapsed += 16;
+    if (!char.alive) {
+      if (hbMesh) scene.remove(hbMesh);
+      char.isAttackAnim = false; clearInterval(animInt); return;
+    }
+    if (elapsed <= 340) {
+      // Fase 1: Windup smooth ke belakang
+      const t = elapsed / 340;
+      char.parts.torso.rotation.y = -0.55 * t;
+      char.parts.rArm.rotation.set(-1.15 * t, 0, 0.45 * t);
+    } else if (elapsed <= 600) {
+      // Fase 2: Tebasan smooth dari belakang ke depan + Hitbox aktif
+      const t = (elapsed - 340) / 260;
+      char.parts.torso.rotation.y = -0.55 + 1.25 * t;
+      char.parts.torso.rotation.x = 0.16 * Math.sin(t * Math.PI);
+      char.parts.rArm.rotation.set(-1.15 + 3.25 * t, 0, 0.45 - 1.05 * t);
+      if (!hitboxShown) {
+        hitboxShown = true;
+        hbMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(5.0, 4.2, 7.5),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.35, wireframe: false })
+        );
+        const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), char.rotation.y);
+        hbMesh.position.copy(char.position).addScaledVector(fwd, 3.6);
+        hbMesh.position.y = 2.6;
+        hbMesh.rotation.y = char.rotation.y;
+        scene.add(hbMesh); tempObjects.push(hbMesh);
+      }
+      if (onActiveSwing) onActiveSwing(hitSet);
+    } else if (elapsed <= 880) {
+      // Fase 3: Recovery kembali normal
+      if (hbMesh) { scene.remove(hbMesh); hbMesh = null; }
+      const t = 1 - (elapsed - 600) / 280;
+      char.parts.torso.rotation.y = 0.7 * t;
+      char.parts.torso.rotation.x = 0;
+      char.parts.rArm.rotation.set(2.1 * t, 0, -0.6 * t);
+    } else {
+      if (hbMesh) { scene.remove(hbMesh); hbMesh = null; }
+      char.isAttackAnim = false;
+      char.parts.torso.rotation.set(0, 0, 0);
+      char.parts.rArm.rotation.set(0, 0, 0);
+      clearInterval(animInt);
+    }
+  }, 16);
 }
 
 function updatePlayerBarsUI() {
@@ -2337,9 +2385,9 @@ setInterval(function(){
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
       else { lmsMode = "NORMAL"; timerSeconds = 75; b.innerText = "LAST MAN STANDING!"; b.style.color = "#f00"; }
       b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500);
-    }
     const anyKilling = activeKillers.some(function(k){ return k.state === "KILLING" || k.state === "SLAMMING"; });
-    if ((playMode === "AI" || isHost) && al.length === 0 && !anyKilling && Object.keys(remotePeers).length + (playerRole === "SURVIVOR" ? 1 : 0) > 0) {
+    const hadSurvivors = (aiSurvivors.length > 0 || Object.keys(remotePeers).length > 0 || playerRole === "SURVIVOR");
+    if ((playMode === "AI" || isHost) && al.length === 0 && !anyKilling && hadSurvivors) {
       if (playMode === "MULTIPLAYER") netBroadcast({ type: "END_ROUND" });
       endRoundToLobby(true);
     } else if ((playMode === "AI" || isHost) && timerSeconds <= 0) {
@@ -2409,19 +2457,22 @@ function useBasicAttack() { if (playerRole === "KILLER") { if (killerType === "N
 
 function useShedSlash() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
-  cdQ = true; animateCD("cd-q", 40, function(){ cdQ = false; }); hasResistance = true; addStatusEffect("res", "RESISTANCE II", "#fc0", 1); playShedSlashAnim(playerNoob);
-  safeTimeout(function(){
-    hasResistance = false;
+  cdQ = true; animateCD("cd-q", 40, function(){ cdQ = false; });
+  hasResistance = true; addStatusEffect("res", "RESISTANCE II", "#fc0", 1);
+  safeTimeout(function(){ hasResistance = false; }, 900);
+  playShedSlashAnim(playerNoob, function(hitSet){
     activeKillers.forEach(function(k){
-      if (playerNoob.position.distanceTo(k.position) < 7) {
+      if (!hitSet.has(k) && k.state !== "STUNNED" && checkShedHitbox(playerNoob, k, 7.5)) {
+        hitSet.add(k);
         if (k.kType === "Noli") { playSFXWithFallback(sfx.noliStun, function(){ playSFX(sfx.shedHit); }); clearObservantVisuals(); resetCharPose(k); if (k.parts.noliStar) k.parts.noliStar.scale.set(1,1,1); }
         else playSFX(sfx.shedHit);
-        k.state = "STUNNED"; k.isSlamming = false; k.parts.head.rotation.x = 0.5; if (k.kType === "Noli") document.getElementById("observant-hud").style.display = "none";
+        k.state = "STUNNED"; k.isSlamming = false; k.parts.head.rotation.x = 0.5;
+        if (k.kType === "Noli") document.getElementById("observant-hud").style.display = "none";
         showToast("KILLER DI-STUN (3 DETIK)!", "#fc0"); addStatusEffect("stun", "BLEEDING (STUNNED)", "#f00", 3);
         safeTimeout(function(){ if (k.state === "STUNNED") { k.state = "IDLE"; k.parts.head.rotation.x = 0; } }, 3000);
       }
     });
-  }, 550);
+  });
 }
 function useShedChicken() {
   if (cdE || chickenUses <= 0 || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
@@ -2868,19 +2919,23 @@ function animate() {
         if (ai.is007) {
           if (dk < 22 && !ai.cdQ) { ai.cdQ = true; const cl = createR6("007"); cl.position.copy(ai.position); cl.hp = 100; cl.alive = true; cl.mode = "Wander"; cl.patrolTarget = new THREE.Vector3((Math.random() - 0.5) * 140, 0, (Math.random() - 0.5) * 140); scene.add(cl); clones.push(cl); tempObjects.push(cl); safeTimeout(function(){ cl.alive = false; scene.remove(cl); const ix = clones.indexOf(cl); if (ix > -1) clones.splice(ix, 1); }, 10000); ai.isUndetectable = true; const aParts = [ai.parts.torso, ai.parts.head, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg]; aParts.forEach(function(p){ setPartOp(p, 0.15); }); safeTimeout(function(){ ai.isUndetectable = false; aParts.forEach(function(p){ setPartOp(p, 1); }); }, 5000); safeTimeout(function(){ ai.cdQ = false; }, 27000); }
           if (ai.hp < 80 && dk > 25 && !ai.cdE) { ai.cdE = true; ai.isCastingGui = true; ai.parts.c00lguiTab.visible = true; safeTimeout(function(){ if (ai.alive && ai.isCastingGui) { ai.isCastingGui = false; ai.parts.c00lguiTab.visible = false; const fs = getFarthestSpawn(ai.position); ai.position.set(fs.x, 0, fs.z); } safeTimeout(function(){ ai.cdE = false; }, 50000); }, 5500); }
-        } else if (ai.isShed) {
-          if (dk < 6.5 && !ai.cdQ && nearK && nearK.state === "IDLE") { ai.cdQ = true; playShedSlashAnim(ai); safeTimeout(function(){ if (ai.alive && nearK && ai.position.distanceTo(nearK.position) < 7) { if (nearK.kType === "Noli") { playSFXWithFallback(sfx.noliStun, function(){ playSFX(sfx.shedHit); }); clearObservantVisuals(); resetCharPose(nearK); if (nearK.parts.noliStar) nearK.parts.noliStar.scale.set(1,1,1); } else playSFX(sfx.shedHit); nearK.state = "STUNNED"; nearK.isSlamming = false; nearK.parts.head.rotation.x = 0.5; showToast("SHEDLETSKY AI STUN KILLER (3s)!", "#fc0"); safeTimeout(function(){ if (nearK.state === "STUNNED") { nearK.state = "IDLE"; nearK.parts.head.rotation.x = 0; } }, 3000); } }, 550); safeTimeout(function(){ ai.cdQ = false; }, 40000); }
+       } else if (ai.isShed) {
+          if (dk < 7.0 && !ai.cdQ && nearK && nearK.state === "IDLE") {
+            ai.cdQ = true;
+            ai.lookAt(nearK.position.x, 0, nearK.position.z); ai.rotation.y += Math.PI;
+            playShedSlashAnim(ai, function(hitSet){
+              if (!hitSet.has(nearK) && nearK.state !== "STUNNED" && checkShedHitbox(ai, nearK, 7.5)) {
+                hitSet.add(nearK);
+                if (nearK.kType === "Noli") { playSFXWithFallback(sfx.noliStun, function(){ playSFX(sfx.shedHit); }); clearObservantVisuals(); resetCharPose(nearK); if (nearK.parts.noliStar) nearK.parts.noliStar.scale.set(1,1,1); }
+                else playSFX(sfx.shedHit);
+                nearK.state = "STUNNED"; nearK.isSlamming = false; nearK.parts.head.rotation.x = 0.5;
+                showToast("SHEDLETSKY AI STUN KILLER (3s)!", "#fc0");
+                safeTimeout(function(){ if (nearK.state === "STUNNED") { nearK.state = "IDLE"; nearK.parts.head.rotation.x = 0; } }, 3000);
+              }
+            });
+            safeTimeout(function(){ ai.cdQ = false; }, 40000);
+          }
           if (ai.hp < 70 && !ai.cdE) { ai.cdE = true; ai.hp = Math.min(100, ai.hp + 30); safeTimeout(function(){ ai.cdE = false; }, 70000); }
-        } else {
-          if (dk < 10 && !ai.cdE && !ai.isInvulnerable) { ai.cdE = true; ai.isInvulnerable = true; setPartCol(ai.parts.torso, 0x4a5568); safeTimeout(function(){ ai.isInvulnerable = false; setPartCol(ai.parts.torso, 0x0d69ac); safeTimeout(function(){ ai.cdE = false; }, 44000); }, 5000); }
-          if (ai.hp < 60 && !ai.cdQ) { ai.cdQ = true; ai.hp = Math.min(100, ai.hp + 20); const nParts = [ai.parts.torso, ai.parts.head, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg]; nParts.forEach(function(p){ setPartOp(p, 0.2); }); safeTimeout(function(){ nParts.forEach(function(p){ setPartOp(p, 1); }); safeTimeout(function(){ ai.cdQ = false; }, 40000); }, 7000); }
-        }
-        let as = (dk < 35 || ai.isHighlighted) ? 0.21 : 0.14;
-        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
-        if (ai.isInvulnerable) as = 0.1;
-        if ((dk < 35 || ai.isHighlighted) && nearK) {
-          const ax = ai.position.x - nearK.position.x, az = ai.position.z - nearK.position.z, d = Math.sqrt(ax * ax + az * az);
-          moveAISmart(ai, ax / d, az / d, as); ai.lookAt(ai.position.x + ax, 0, ai.position.z + az); ai.rotation.y += Math.PI; animateWalkingLimbs(ai, 0.24);
         } else {
           if (!ai.assignedGen || ai.assignedGen.done) ai.assignedGen = pickRandomIncompleteGen();
           const tg = ai.assignedGen;
