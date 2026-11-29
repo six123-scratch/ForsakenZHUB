@@ -2377,7 +2377,7 @@ setInterval(function(){
     const al = []; if (playerRole === "SURVIVOR" && !isPlayerDead) al.push(playerNoob);
     Object.keys(remotePeers).forEach(function(id){ if (remotePeers[id].role === "SURVIVOR" && remotePeers[id].alive) al.push(remotePeers[id]); });
     aiSurvivors.forEach(function(a){ if (a.alive) al.push(a); });
-    updateSurvivorHUDList();
+  updateSurvivorHUDList();
     if (isDoubleTrouble && al.length <= 3 && !lmsTriggered && al.length > 0 && (aiBotsEnabled || al.length >= 2)) { lmsTriggered = true; lmsMode = "2V3"; timerSeconds = 85; const b = document.getElementById("lms-banner"); b.innerText = "2V3: LAST STAND!"; b.style.color = "#ffcc00"; b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500); }
     else if (!isDoubleTrouble && al.length === 1 && !lmsTriggered) {
       lmsTriggered = true; const ls = al[0], b = document.getElementById("lms-banner");
@@ -2385,6 +2385,7 @@ setInterval(function(){
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
       else { lmsMode = "NORMAL"; timerSeconds = 75; b.innerText = "LAST MAN STANDING!"; b.style.color = "#f00"; }
       b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500);
+    }
     const anyKilling = activeKillers.some(function(k){ return k.state === "KILLING" || k.state === "SLAMMING"; });
     const hadSurvivors = (aiSurvivors.length > 0 || Object.keys(remotePeers).length > 0 || playerRole === "SURVIVOR");
     if ((playMode === "AI" || isHost) && al.length === 0 && !anyKilling && hadSurvivors) {
