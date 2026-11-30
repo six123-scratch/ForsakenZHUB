@@ -2893,7 +2893,6 @@ function cycleSpectate() {
 }
 function pickNewPatrol(ai) { ai.patrolTarget.set((Math.random() - 0.5) * 150, 0, (Math.random() - 0.5) * 150); }
 let partyNoobTexCache = null;
-let coolDadTexCache = null;
 
 function applyPlayerAppearance() {
   if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
