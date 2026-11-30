@@ -1193,13 +1193,20 @@ if (isOp) {
  const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
   mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
 
-  let coolDadHat = null;
+ let coolDadHat = null;
   if (is007) {
+    const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
+    mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
+
     coolDadHat = new THREE.Group();
-    const hat2 = hat.clone(); hat2.position.set(0, 0.95, 0); hat2.scale.set(0.9, 0.9, 0.9);
-    const miniMinion = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: 0xd40000 }));
-    miniMinion.position.set(0, 1.45, 0);
-    coolDadHat.add(hat2, miniMinion); coolDadHat.position.set(0, 0.7, 0); coolDadHat.visible = false;
+    const hatBottom = hat.clone(); hatBottom.position.set(0, 0.65, 0); hatBottom.scale.set(0.95, 0.95, 0.95);
+    const hatTop = hat.clone(); hatTop.position.set(0, 1.25, 0); hatTop.scale.set(0.85, 0.85, 0.85);
+    const miniMinion = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshStandardMaterial({ color: 0xd40000 }));
+    miniMinion.position.set(0, 1.95, 0);
+    const minionFace = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xf5cd30 }));
+    minionFace.position.set(0, 1.95, -0.2);
+    coolDadHat.add(hatBottom, hatTop, miniMinion, minionFace);
+    coolDadHat.position.set(0, 0.12, 0); coolDadHat.visible = false;
     head.add(coolDadHat);
   }
   mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
@@ -2918,14 +2925,17 @@ function applyPlayerAppearance() {
       playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
       playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: p.lLegTex, roughness: 0.85 });
       playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: p.rLegTex, roughness: 0.85 });
-    } else if (isCoolDad) {
+   } else if (isCoolDad) {
       if (!coolDadTexCache) coolDadTexCache = createCoolDadTextures();
       const p = coolDadTexCache;
       playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
       const skMat = new THREE.MeshStandardMaterial({ color: 0xf8d9b0 });
       playerNoob.parts.head.material = [skMat, skMat, skMat, skMat, skMat, new THREE.MeshStandardMaterial({ map: p.faceTex })];
-      setPartCol(playerNoob.parts.lArm, 0xffffff); setPartCol(playerNoob.parts.rArm, 0xdc2626);
-      setPartCol(playerNoob.parts.lLeg, 0x1e3a8a); setPartCol(playerNoob.parts.rLeg, 0xdc2626);
+      setPartCol(playerNoob.parts.lArm, 0xffffff);
+      setPartCol(playerNoob.parts.rArm, 0xdc2626);
+      setPartCol(playerNoob.parts.lLeg, 0x1e3a8a);
+      setPartCol(playerNoob.parts.rLeg, 0xdc2626);
+    }
     } else {
       const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
       setPartCol(playerNoob.parts.torso, sk.torso); setPartCol(playerNoob.parts.head, sk.skin);
@@ -2948,8 +2958,8 @@ function createCoolDadTextures() {
   const torsoTex = mk(128, 128, function(x){
     x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, 128, 128);
     x.fillStyle = "#dc2626"; x.fillRect(0, 0, 64, 128);
-    x.fillStyle = "#000"; x.font = "bold 16px sans-serif"; x.textAlign = "center";
-    x.fillText("Join Team", 42, 45); x.fillText("C00lkidd", 42, 70); x.fillText("Today!", 42, 95);
+    x.fillStyle = "#000"; x.font = "bold 15px sans-serif"; x.textAlign = "center";
+    x.fillText("Join Team", 42, 50); x.fillText("C00lkidd", 42, 72); x.fillText("Today!", 42, 94);
   });
   return { faceTex: faceTex, torsoTex: torsoTex };
 }
