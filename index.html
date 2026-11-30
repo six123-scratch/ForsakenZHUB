@@ -1105,7 +1105,7 @@ function createPartyNoobHairModel() {
   lockRight.children[1].position.y = -0.75; lockRight.position.set(0.72, -0.2, -0.52); lockRight.rotation.z = -0.32;
 
   h.add(base, emoBangs, mainSpike, backSpikes, sideSpikeL, sideSpikeR, lockLeft, lockRight);
-  h.position.y = 0.42; h.visible = false;
+ h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
   return h;
 }
 function setPartCol(p, hex) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m, i){ if (i < 5) m.color.setHex(hex); }); else p.material.color.setHex(hex); }
