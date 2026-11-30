@@ -1074,43 +1074,39 @@ function createPartyNoobTextures() {
 
 function createPartyNoobHairModel() {
   const h = new THREE.Group();
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0xd9e638, roughness: 0.6 });
-  const darkHairMat = new THREE.MeshStandardMaterial({ color: 0x9fa820, roughness: 0.7 });
-  const purpleMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.5 });
-  const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.5 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0xd9e638, roughness: 0.55 });
+  const darkHairMat = new THREE.MeshStandardMaterial({ color: 0x9fa820, roughness: 0.65 });
+  const purpleMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.45 });
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45 });
 
-  // Dasar helm rambut scene miring ke kiri menutupi dahi
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.85, 1.42), darkHairMat);
-  base.position.set(0.08, 0.35, -0.05); base.rotation.z = -0.15;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), darkHairMat);
+  base.position.set(0.05, 0.4, 0); base.rotation.z = -0.12;
 
-  // Poni emo miring menutupi sebagian muka
-  const emoBangs = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.75, 0.52), hairMat);
-  emoBangs.position.set(-0.15, 0.28, -0.62); emoBangs.rotation.z = -0.28; emoBangs.rotation.y = -0.15;
+  const emoBangs = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.82, 0.58), hairMat);
+  emoBangs.position.set(-0.15, 0.32, -0.68); emoBangs.rotation.z = -0.28; emoBangs.rotation.y = -0.15;
 
-  // Rambut runcing mengembang besar ke atas & belakang
-  const mainSpike = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.6, 5), hairMat);
-  mainSpike.position.set(0.15, 1.25, -0.15); mainSpike.rotation.x = -0.22; mainSpike.rotation.z = 0.18;
+  const mainSpike = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.9, 5), hairMat);
+  mainSpike.position.set(0.18, 1.45, -0.1); mainSpike.rotation.x = -0.22; mainSpike.rotation.z = 0.22;
 
-  const backSpikes = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.6, 0.95), hairMat);
-  backSpikes.position.set(0, 0.45, 0.55); backSpikes.rotation.x = 0.35;
+  const sideSpikeL = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 4), hairMat);
+  sideSpikeL.position.set(-0.95, 0.85, 0.05); sideSpikeL.rotation.z = 0.55;
 
-  const sideSpikeL = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4), hairMat);
-  sideSpikeL.position.set(-0.85, 0.72, 0.05); sideSpikeL.rotation.z = 0.55;
+  const sideSpikeR = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 4), hairMat);
+  sideSpikeR.position.set(0.95, 0.85, 0.05); sideSpikeR.rotation.z = -0.55;
 
-  const sideSpikeR = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4), hairMat);
-  sideSpikeR.position.set(0.85, 0.72, 0.05); sideSpikeR.rotation.z = -0.55;
+  const backSpikes = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.8, 1.1), hairMat);
+  backSpikes.position.set(0, 0.5, 0.62); backSpikes.rotation.x = 0.32;
 
-  // Untaian rambut panjang di pipi (Kiri ungu, Kanan hijau neon)
   const lockLeft = new THREE.Group();
-  lockLeft.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.1, 0.26), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.75, 0.28), purpleMat));
-  lockLeft.children[1].position.y = -0.75; lockLeft.position.set(-0.72, -0.2, -0.52); lockLeft.rotation.z = 0.32;
+  lockLeft.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.25, 0.3), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), purpleMat));
+  lockLeft.children[1].position.y = -0.85; lockLeft.position.set(-0.78, -0.15, -0.58); lockLeft.rotation.z = 0.32;
 
   const lockRight = new THREE.Group();
-  lockRight.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.1, 0.26), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.75, 0.28), greenMat));
-  lockRight.children[1].position.y = -0.75; lockRight.position.set(0.72, -0.2, -0.52); lockRight.rotation.z = -0.32;
+  lockRight.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.25, 0.3), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), greenMat));
+  lockRight.children[1].position.y = -0.85; lockRight.position.set(0.78, -0.15, -0.58); lockRight.rotation.z = -0.32;
 
-  h.add(base, emoBangs, mainSpike, backSpikes, sideSpikeL, sideSpikeR, lockLeft, lockRight);
-h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
+  h.add(base, emoBangs, mainSpike, sideSpikeL, sideSpikeR, backSpikes, lockLeft, lockRight);
+  h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
   return h;
 }
 function setPartCol(p, hex) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m, i){ if (i < 5) m.color.setHex(hex); }); else p.material.color.setHex(hex); }
@@ -1194,7 +1190,18 @@ if (isOp) {
     noliStar = mkVoidStar(0.72); noliStar.position.set(0, -2.25, -0.55); rArm.add(noliStar);
     noliShadowRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 2.2, 20), new THREE.MeshBasicMaterial({ color: 0x1e073b, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })); noliShadowRing.rotation.x = -Math.PI / 2; noliShadowRing.position.y = 0.08; g.add(noliShadowRing);
   }
-  const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
+ const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
+  mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
+
+  let coolDadHat = null;
+  if (is007) {
+    coolDadHat = new THREE.Group();
+    const hat2 = hat.clone(); hat2.position.set(0, 0.95, 0); hat2.scale.set(0.9, 0.9, 0.9);
+    const miniMinion = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: 0xd40000 }));
+    miniMinion.position.set(0, 1.45, 0);
+    coolDadHat.add(hat2, miniMinion); coolDadHat.position.set(0, 0.7, 0); coolDadHat.visible = false;
+    head.add(coolDadHat);
+  }
   mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
   let shedSword = null;
   if (is1x) { const swR = mkSword(0x00ff33); swR.position.set(0, -2, -0.4); swR.rotation.x = Math.PI / 2; rArm.add(swR); const swL = mkSword(0x00ff33); swL.position.set(0, -2, -0.4); swL.rotation.x = Math.PI / 2; lArm.add(swL); }
@@ -1205,7 +1212,7 @@ if (isOp) {
   const hl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.2, 1.4), new THREE.MeshBasicMaterial({ color: isNoli ? 0xc084fc : 0xffea00, wireframe: true, transparent: true, opacity: 0.8 })); hl.position.y = 2.6; hl.visible = false;
   const held = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xaa2222 })); held.position.set(0, -1.9, -0.3); held.visible = false; rArm.add(held);
   g.add(torso, head, lArm, rArm, lLeg, rLeg, gui, hl, fireMesh);
-  g.parts = { torso: torso, head: head, lArm: lArm, rArm: rArm, lLeg: lLeg, rLeg: rLeg, heldItem: held, highlightMesh: hl, burgerHat: hat, c00lguiTab: gui, shedHair: shedHair,partyHair: partyHair, shedSword: shedSword, eyeFlare: eyeFlare, fireMesh: fireMesh, noliStar: noliStar, noliShadowRing: noliShadowRing };
+  g.parts = { torso: torso, head: head, lArm: lArm, rArm: rArm, lLeg: lLeg, rLeg: rLeg, heldItem: held, highlightMesh: hl, burgerHat: hat,coolDadHat: coolDadHat, c00lguiTab: gui, shedHair: shedHair,partyHair: partyHair, shedSword: shedSword, eyeFlare: eyeFlare, fireMesh: fireMesh, noliStar: noliStar, noliShadowRing: noliShadowRing };
   g.is007 = is007; g.isShed = isShed; g.isHighlighted = false; g.isUndetectable = false; g.hp = 100; g.isInvulnerable = false; g.walkCycle = 0;
   g.cdQ = false; g.cdE = false; g.cdR = false; g.isCastingGui = false; g.invCola = 0; g.invMedkit = 0; g.isHealingMedkit = false; g.genWorkTimer = 0; g.assignedGen = null; g.isGlitched = false; g.hallucinationLvl = 0;
   g.isAttackAnim = false; g.isRagdolled = false; g.isSlamming = false; g.targetYaw = 0;
@@ -1676,7 +1683,7 @@ const survivorSkinPalette = {
   },
   "007n7": {
     DEFAULT: { name: "Default", torso: 0x2856a3, skin: 0xf8d9b0, arm: 0xf8d9b0, legs: 0x1b2a4a },
-    COOLDAD: { name: "c00l Dad", torso: 0xb91c1c, skin: 0xf8d9b0, arm: 0x991b1b, legs: 0x111827 },
+    COOLDAD: { name: "c00l Dad", torso: 0xdc2626, skin: 0xf8d9b0, arm: 0xffffff, legs: 0x1e3a8a, isCoolDad: true },
     MATRIX:  { name: "Matrix 007", torso: 0x064e3b, skin: 0xd1fae5, arm: 0x065f46, legs: 0x022c22 }
   },
   SHEDLETSKY: {
@@ -2886,14 +2893,18 @@ function cycleSpectate() {
 }
 function pickNewPatrol(ai) { ai.patrolTarget.set((Math.random() - 0.5) * 150, 0, (Math.random() - 0.5) * 150); }
 let partyNoobTexCache = null;
+let coolDadTexCache = null;
+
 function applyPlayerAppearance() {
   if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
   const isParty = (survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY");
+  const isCoolDad = (survivorChar === "007n7" && survivorSkins["007n7"] === "COOLDAD");
   const i0 = (survivorChar === "007n7"), isS = (survivorChar === "SHEDLETSKY");
   playerNoob.is007 = i0; playerNoob.isShed = isS;
 
   if (playerNoob.parts) {
-    if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = i0;
+    if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = i0 && !isCoolDad;
+    if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = isCoolDad;
     if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
     if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
     if (playerNoob.parts.partyHair) playerNoob.parts.partyHair.visible = isParty;
@@ -2901,26 +2912,47 @@ function applyPlayerAppearance() {
     if (isParty) {
       if (!partyNoobTexCache) partyNoobTexCache = createPartyNoobTextures();
       const p = partyNoobTexCache;
-      // Terapkan tekstur tank top zebra & sabuk studded bintang
       playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
-      // Wajah emo scene miring + bibir bergelombang
       const skinM = new THREE.MeshStandardMaterial({ color: 0xd9e638 });
       playerNoob.parts.head.material = [skinM, skinM, skinM, skinM, skinM, new THREE.MeshStandardMaterial({ map: p.faceTex })];
-      // Arm warmers bergaris
       playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
       playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
-      // Kaos kaki belang asimetris (kiri Pink-Hitam, kanan Hijau-Hitam)
       playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: p.lLegTex, roughness: 0.85 });
       playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: p.rLegTex, roughness: 0.85 });
+    } else if (isCoolDad) {
+      if (!coolDadTexCache) coolDadTexCache = createCoolDadTextures();
+      const p = coolDadTexCache;
+      playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
+      const skMat = new THREE.MeshStandardMaterial({ color: 0xf8d9b0 });
+      playerNoob.parts.head.material = [skMat, skMat, skMat, skMat, skMat, new THREE.MeshStandardMaterial({ map: p.faceTex })];
+      setPartCol(playerNoob.parts.lArm, 0xffffff); setPartCol(playerNoob.parts.rArm, 0xdc2626);
+      setPartCol(playerNoob.parts.lLeg, 0x1e3a8a); setPartCol(playerNoob.parts.rLeg, 0xdc2626);
     } else {
       const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
       setPartCol(playerNoob.parts.torso, sk.torso); setPartCol(playerNoob.parts.head, sk.skin);
       setPartCol(playerNoob.parts.lArm, sk.arm); setPartCol(playerNoob.parts.rArm, sk.arm);
       setPartCol(playerNoob.parts.lLeg, sk.legs); setPartCol(playerNoob.parts.rLeg, sk.legs);
-      // Kembalikan wajah normal Noob
       playerNoob.parts.head.material[5] = new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", "norm") });
     }
   }
+}
+
+let coolDadTexCache = null;
+function createCoolDadTextures() {
+  function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
+  const faceTex = mk(128, 128, function(x){
+    x.fillStyle = "#f8d9b0"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#000";
+    x.beginPath(); x.arc(42, 48, 5, 0, 7); x.arc(86, 48, 5, 0, 7); x.fill();
+    x.lineWidth = 4; x.beginPath(); x.moveTo(56, 78); x.lineTo(72, 78); x.stroke();
+  });
+  const torsoTex = mk(128, 128, function(x){
+    x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#dc2626"; x.fillRect(0, 0, 64, 128);
+    x.fillStyle = "#000"; x.font = "bold 16px sans-serif"; x.textAlign = "center";
+    x.fillText("Join Team", 42, 45); x.fillText("C00lkidd", 42, 70); x.fillText("Today!", 42, 95);
+  });
+  return { faceTex: faceTex, torsoTex: torsoTex };
 }
 function startNewRound(netCfg) {
   clearRoundTimers(); closeNPCModal(); closeLoadout(); clearObservantVisuals(); stopEmote(playerNoob); exitFreecam();
