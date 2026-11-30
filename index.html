@@ -1016,52 +1016,57 @@ function createPartyNoobTextures() {
     x.moveTo(48, 75); x.quadraticCurveTo(56, 70, 64, 76); x.quadraticCurveTo(72, 82, 80, 75); x.stroke();
   });
 
+  // Torso: Tank Top Zebra Biru Penuh Melingkar & Sabuk Rapi
   const torsoTex = mk(128, 128, function(x){
     x.fillStyle = skinCol; x.fillRect(0, 0, 128, 128);
-    x.fillStyle = "#09090b"; x.fillRect(26, 0, 8, 20); x.fillRect(94, 0, 8, 20);
-    x.fillStyle = darkBlue; x.fillRect(12, 18, 104, 82);
+    x.fillStyle = "#09090b"; x.fillRect(28, 0, 10, 16); x.fillRect(90, 0, 10, 16);
+    x.fillStyle = darkBlue; x.fillRect(0, 16, 128, 80);
     x.fillStyle = brightBlue;
-    for (let i = 0; i < 8; i++) {
-      x.beginPath(); x.moveTo(14, 22 + i * 10); x.bezierCurveTo(50, 28 + i * 10, 80, 18 + i * 10, 114, 24 + i * 10);
-      x.lineWidth = 6; x.strokeStyle = brightBlue; x.stroke();
+    for (let i = 0; i < 9; i++) {
+      x.beginPath(); x.moveTo(0, 20 + i * 9); x.bezierCurveTo(40, 26 + i * 9, 90, 16 + i * 9, 128, 22 + i * 9);
+      x.lineWidth = 5; x.strokeStyle = brightBlue; x.stroke();
     }
-    x.fillStyle = "#09090b"; x.fillRect(12, 92, 104, 22);
+    // Sabuk Studded & Bintang melingkar penuh
+    x.fillStyle = "#09090b"; x.fillRect(0, 92, 128, 20);
     x.fillStyle = "#ffffff";
-    for (let st = 18; st <= 110; st += 12) x.fillRect(st, 95, 5, 5);
+    for (let s = 6; s <= 122; s += 10) x.fillRect(s, 95, 4, 4);
     x.fillStyle = "#93c5fd";
-    for (let st = 22; st <= 108; st += 22) x.fillRect(st, 103, 8, 8);
+    for (let st = 12; st <= 118; st += 18) x.fillRect(st, 101, 7, 7);
   });
 
   const armTex = mk(128, 128, function(x){
     x.fillStyle = skinCol; x.fillRect(0, 0, 128, 38);
     x.fillStyle = "#09090b"; x.fillRect(0, 38, 128, 90);
-    x.fillStyle = "#2563eb"; x.fillRect(0, 48, 128, 16); x.fillRect(0, 88, 128, 16);
+    x.fillStyle = "#2563eb"; x.fillRect(0, 48, 128, 16); x.fillStyle = "#09090b"; x.fillRect(0, 64, 128, 24);
+    x.fillStyle = "#2563eb"; x.fillRect(0, 88, 128, 16);
     x.fillStyle = "#ffffff";
-    for (let s = 8; s < 120; s += 14) { x.fillRect(s, 70, 6, 6); x.fillRect(s, 110, 6, 6); }
+    for (let s = 8; s < 120; s += 14) { x.fillRect(s, 72, 5, 5); x.fillRect(s, 110, 5, 5); }
   });
 
+  // Kaki Kiri: Renda Hijau + Belang Pink & Hitam Penuh
   const lLegTex = mk(128, 128, function(x){
-    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 24);
-    x.fillStyle = "#4ade80"; x.fillRect(0, 20, 128, 10);
-    x.fillStyle = skinCol; x.fillRect(0, 30, 128, 15);
+    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 26);
+    x.fillStyle = "#4ade80"; x.fillRect(0, 22, 128, 10);
+    x.fillStyle = skinCol; x.fillRect(0, 32, 128, 16);
     for (let i = 0; i < 5; i++) {
-      x.fillStyle = "#ec4899"; x.fillRect(0, 45 + i * 14, 128, 8);
-      x.fillStyle = "#09090b"; x.fillRect(0, 53 + i * 14, 128, 6);
+      x.fillStyle = "#ec4899"; x.fillRect(0, 48 + i * 13, 128, 7);
+      x.fillStyle = "#09090b"; x.fillRect(0, 55 + i * 13, 128, 6);
     }
     x.fillStyle = "#09090b"; x.fillRect(0, 110, 128, 18);
-    x.fillStyle = "#ffffff"; x.fillRect(15, 113, 98, 4); x.fillRect(0, 124, 128, 4);
+    x.fillStyle = "#ffffff"; x.fillRect(10, 113, 108, 4); x.fillRect(0, 124, 128, 4);
   });
 
+  // Kaki Kanan: Renda Hijau + Belang Hijau Neon & Hitam Penuh
   const rLegTex = mk(128, 128, function(x){
-    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 24);
-    x.fillStyle = "#4ade80"; x.fillRect(0, 20, 128, 10);
-    x.fillStyle = skinCol; x.fillRect(0, 30, 128, 15);
+    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 26);
+    x.fillStyle = "#4ade80"; x.fillRect(0, 22, 128, 10);
+    x.fillStyle = skinCol; x.fillRect(0, 32, 128, 16);
     for (let i = 0; i < 5; i++) {
-      x.fillStyle = "#22c55e"; x.fillRect(0, 45 + i * 14, 128, 8);
-      x.fillStyle = "#09090b"; x.fillRect(0, 53 + i * 14, 128, 6);
+      x.fillStyle = "#22c55e"; x.fillRect(0, 48 + i * 13, 128, 7);
+      x.fillStyle = "#09090b"; x.fillRect(0, 55 + i * 13, 128, 6);
     }
     x.fillStyle = "#09090b"; x.fillRect(0, 110, 128, 18);
-    x.fillStyle = "#ffffff"; x.fillRect(15, 113, 98, 4); x.fillRect(0, 124, 128, 4);
+    x.fillStyle = "#ffffff"; x.fillRect(10, 113, 108, 4); x.fillRect(0, 124, 128, 4);
   });
 
   return { faceTex: faceTex, torsoTex: torsoTex, armTex: armTex, lLegTex: lLegTex, rLegTex: rLegTex };
@@ -1105,7 +1110,7 @@ function createPartyNoobHairModel() {
   lockRight.children[1].position.y = -0.75; lockRight.position.set(0.72, -0.2, -0.52); lockRight.rotation.z = -0.32;
 
   h.add(base, emoBangs, mainSpike, backSpikes, sideSpikeL, sideSpikeR, lockLeft, lockRight);
- h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
+h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
   return h;
 }
 function setPartCol(p, hex) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m, i){ if (i < 5) m.color.setHex(hex); }); else p.material.color.setHex(hex); }
