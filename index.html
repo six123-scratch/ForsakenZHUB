@@ -930,7 +930,6 @@ function createR6(charType) {
   const lg = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x0c0217 : (isZom ? 0x0d6622 : (isShed ? 0x1b5eb8 : (is007 ? 0x1b2a4a : (isShop ? 0x1e293b : (isOp ? 0x0a0b0e : (isSpec ? 0x040406 : 0x4b974b))))))));
   const mb = new THREE.MeshStandardMaterial({ color: bc, transparent: is1x, opacity: is1x ? 0.6 : 1 }), ml = new THREE.MeshStandardMaterial({ color: lc }), mg = new THREE.MeshStandardMaterial({ color: lg });
   let tm = mb, lm = isOp ? new THREE.MeshStandardMaterial({ color: 0x111318 }) : ml, rm = isOp ? new THREE.MeshStandardMaterial({ color: 0x111318 }) : ml;
-  let tm = mb, lm = ml, rm = ml;
   if (isNoli) { tm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35, metalness: 0.25 }); lm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35 }); rm = new THREE.MeshStandardMaterial({ color: 0x080212, roughness: 0.45, metalness: 0.4 }); }
   else if (isRed) { const st = createC00lkiddSpan(), mk = function(t){ return new THREE.MeshStandardMaterial({ map: t }); }, sr = function(){ return new THREE.MeshStandardMaterial({ color: 0xd40000 }); }; tm = [sr(), sr(), sr(), sr(), sr(), mk(st.torsoTex)]; rm = [sr(), sr(), sr(), sr(), sr(), mk(st.rArmTex)]; lm = [sr(), sr(), sr(), sr(), sr(), mk(st.lArmTex)]; }
   else if (isShed) { tm = [mb, mb, mb, mb, new THREE.MeshStandardMaterial({ map: createShedSFOTHBack() }), new THREE.MeshStandardMaterial({ map: createShedShirt() })]; }
