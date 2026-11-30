@@ -14,6 +14,12 @@ window.onerror = function(msg, url, line, col) {
 <meta charset="UTF-8">
 <title>Forsaken Z</title>
   <style>
+    .ld-card{height:165px}
+  .ld-card-ico, #ld-preview-box{position:relative;overflow:hidden}
+  #ld-preview-box{width:145px;height:185px}
+  #ld-skins-box{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+  .ld-skin-btn{background:#18181b;color:#cbd5e1;border:1px solid #52525b;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer;border-radius:5px;font-family:Georgia,serif}
+  .ld-skin-btn.active{background:#fde047;color:#000;border-color:#fff}
     #f3x-ui{
     position:fixed;top:70px;right:18px;width:255px;background:rgba(15,17,22,.94);
     border:2px solid #f59e0b;border-radius:10px;padding:12px;z-index:68;display:none;
@@ -376,13 +382,14 @@ window.onerror = function(msg, url, line, col) {
   <div id="loadout-body">
     <div id="loadout-grid"></div>
     <div id="loadout-detail">
-      <div id="ld-preview-box">NOOB</div>
-      <div style="text-align:center;">
-        <div id="ld-detail-name">Noob</div>
-        <div id="ld-detail-sub">Starter Survivor. Ghostburger, Slateskin, Bloxy Cola.</div>
+        <div id="ld-preview-box">NOOB</div>
+        <div style="text-align:center;">
+          <div id="ld-detail-name">Noob</div>
+          <div id="ld-detail-sub">Starter Survivor. Ghostburger, Slateskin, Bloxy Cola.</div>
+          <div id="ld-skins-box"></div>
+        </div>
+        <button id="ld-equip-btn" onclick="equipSelectedLoadout()">Equip</button>
       </div>
-      <button id="ld-equip-btn" onclick="equipSelectedLoadout()">Equip</button>
-    </div>
   </div>
 </div>
 
@@ -1548,20 +1555,48 @@ function onTitleScreenClick() { if (gameState !== "TITLE") return; unlockAllAudi
 // INVENTORY LOADOUT UI, EMOTE ANIMATION & COMMAND PANEL
 // =======================================================
 let currentLdTab = "Survivors", selectedLdId = "NOOB";
+const survivorSkins = { NOOB: "DEFAULT", "007n7": "DEFAULT", SHEDLETSKY: "DEFAULT" };
+const survivorSkinPalette = {
+  NOOB: {
+    DEFAULT: { name: "Default", torso: 0x0d69ac, skin: 0xf5cd30, arm: 0xf5cd30, legs: 0x4b974b },
+    PARTY:   { name: "Party Noob", torso: 0xec4899, skin: 0xf5cd30, arm: 0xf5cd30, legs: 0x7c3aed },
+    SHADOW:  { name: "Dark Hoodie", torso: 0x111827, skin: 0xe2e8f0, arm: 0x1f2937, legs: 0x09090b }
+  },
+  "007n7": {
+    DEFAULT: { name: "Default", torso: 0x2856a3, skin: 0xf8d9b0, arm: 0xf8d9b0, legs: 0x1b2a4a },
+    COOLDAD: { name: "c00l Dad", torso: 0xb91c1c, skin: 0xf8d9b0, arm: 0x991b1b, legs: 0x111827 },
+    MATRIX:  { name: "Matrix 007", torso: 0x064e3b, skin: 0xd1fae5, arm: 0x065f46, legs: 0x022c22 }
+  },
+  SHEDLETSKY: {
+    DEFAULT: { name: "Default", torso: 0xffffff, skin: 0xf5cd30, arm: 0xffffff, legs: 0x1b5eb8 },
+    TELAMON: { name: "Telamon", torso: 0x1e293b, skin: 0xf5cd30, arm: 0x1e293b, legs: 0x0f172a },
+    GOLDEN:  { name: "Golden John", torso: 0xfacc15, skin: 0xfde047, arm: 0xfacc15, legs: 0xca8a04 }
+  }
+};
+function getSurvivorSkinColors(survName, skinId) {
+  const grp = survivorSkinPalette[survName] || survivorSkinPalette.NOOB;
+  return grp[skinId] || grp.DEFAULT;
+}
+function makeIconHTML(imgSrc, fallbackText) {
+  if (!imgSrc) return '<span>' + fallbackText + '</span>';
+  return '<img src="' + imgSrc + '" alt="' + fallbackText + '" style="width:100%;height:100%;object-fit:contain;display:block;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+         '<span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;">' + fallbackText + '</span>';
+}
+
 const ldCatalog = {
   Killers: [
-    { id: "c00lkidd", name: "c00lkidd", sub: "Tag, Walkspeed Override, Corrupt Nature, Pizza Delivery", col: "#b91c1c", ico: "c00l" },
-    { id: "1x1x1x1", name: "1x1x1x1", sub: "Slash, Mass Infection, Entanglement, Unstable Eye, Rejuvenate", col: "#15803d", ico: "1x" },
-    { id: "Noli", name: "Noli", sub: "Stab (Void Star), Tahan [Q] Void Rush, Nova, Observant", col: "#581c87", ico: "NOLI" }
+    { id: "c00lkidd", name: "c00lkidd", sub: "Tag, Walkspeed Override, Corrupt Nature, Pizza Delivery", col: "#b91c1c", ico: "c00l", img: "icon_c00lkidd.png" },
+    { id: "1x1x1x1", name: "1x1x1x1", sub: "Slash, Mass Infection, Entanglement, Unstable Eye, Rejuvenate", col: "#15803d", ico: "1x", img: "icon_1x.png" },
+    { id: "Noli", name: "Noli", sub: "Stab (Void Star), Tahan [Q] Void Rush, Nova, Observant", col: "#581c87", ico: "NOLI", img: "icon_noli.png" }
   ],
   Survivors: [
-    { id: "NOOB", name: "Noob", sub: "Ghostburger, Slateskin III, Bloxy Cola", col: "#1d4ed8", ico: "NOOB" },
-    { id: "007n7", name: "007n7", sub: "Clone, c00lgui Teleport, Inject 3 Modes", col: "#0f766e", ico: "007n7" },
-    { id: "SHEDLETSKY", name: "Shedletsky", sub: "Slash (Stun 3s), Fried Chicken (2 Charges)", col: "#ca8a04", ico: "SHED" }
+    { id: "NOOB", name: "Noob", sub: "Ghostburger, Slateskin III, Bloxy Cola", col: "#1d4ed8", ico: "NOOB", img: "icon_noob.png", hasSkins: true },
+    { id: "007n7", name: "007n7", sub: "Clone, c00lgui Teleport, Inject 3 Modes", col: "#0f766e", ico: "007n7", img: "icon_007n7.png", hasSkins: true },
+    { id: "SHEDLETSKY", name: "Shedletsky", sub: "Slash (Stun 3s), Fried Chicken (2 Charges)", col: "#ca8a04", ico: "SHED", img: "icon_shed.png", hasSkins: true }
   ],
   Emotes: [
-    { id: "WAVE", name: "Melambai (Wave)", sub: "Tangan terangkat ke atas kepala & melambai ramah + MP3!", col: "#334155", ico: "👋" },
-    { id: "GANGNAM", name: "Gangnam Style", sub: "Tangan bersilang di depan dada & memutar lasso + MP3!", col: "#4338ca", ico: "🕺" }
+    { id: "WAVE", name: "Melambai (Wave)", sub: "Tangan terangkat ke atas kepala & melambai ramah + MP3!", col: "#334155", ico: "👋", img: "" },
+    { id: "GANGNAM", name: "Gangnam Style", sub: "Tangan bersilang di depan dada & memutar lasso + MP3!", col: "#4338ca", ico: "🕺", img: "" }
   ]
 };
 function openLoadout(tab) { document.exitPointerLock(); switchLoadoutTab(tab || "Survivors"); document.getElementById("loadout-modal").style.display = "flex"; }
@@ -1579,7 +1614,11 @@ function renderLoadoutGrid() {
     if (q && item.name.toLowerCase().indexOf(q) === -1) return;
     const card = document.createElement("div"); card.className = "ld-card" + (selectedLdId === item.id ? " selected" : "");
     card.onclick = function(){ selectLoadoutItem(item.id); };
-    card.innerHTML = '<div class="ld-card-ico" style="background:' + item.col + '">' + item.ico + '</div><div class="ld-card-name">' + item.name + '</div>' + (eqId === item.id ? '<div class="ld-equipped-sash">EQUIPPED</div>' : '');
+    if (item.img) {
+      card.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#050507;">' + makeIconHTML(item.img, item.ico) + '</div>' + (eqId === item.id ? '<div class="ld-equipped-sash">EQUIPPED</div>' : '');
+    } else {
+      card.innerHTML = '<div class="ld-card-ico" style="background:' + item.col + '">' + makeIconHTML("", item.ico) + '</div><div class="ld-card-name">' + item.name + '</div>' + (eqId === item.id ? '<div class="ld-equipped-sash">EQUIPPED</div>' : '');
+    }
     grid.appendChild(card);
   });
 }
@@ -1587,10 +1626,32 @@ function selectLoadoutItem(id) {
   selectedLdId = id; renderLoadoutGrid();
   const item = ldCatalog[currentLdTab].find(function(x){ return x.id === id; }) || ldCatalog[currentLdTab][0];
   if (!item) return;
-  document.getElementById("ld-preview-box").style.background = item.col;
-  document.getElementById("ld-preview-box").innerText = item.ico;
+  const pv = document.getElementById("ld-preview-box");
+  pv.style.background = item.img ? "transparent" : item.col;
+  pv.style.border = item.img ? "none" : "2px solid #52525b";
+  pv.innerHTML = makeIconHTML(item.img, item.ico);
   document.getElementById("ld-detail-name").innerText = item.name;
   document.getElementById("ld-detail-sub").innerText = item.sub;
+
+  const skBox = document.getElementById("ld-skins-box");
+  skBox.innerHTML = "";
+  if (item.hasSkins && survivorSkinPalette[item.id]) {
+    const pal = survivorSkinPalette[item.id];
+    Object.keys(pal).forEach(function(skKey){
+      const b = document.createElement("button");
+      b.className = "ld-skin-btn" + (survivorSkins[item.id] === skKey ? " active" : "");
+      b.innerText = pal[skKey].name;
+      b.onclick = function(){
+        survivorSkins[item.id] = skKey;
+        if (survivorChar === item.id) {
+          if (gameState === "LOBBY") rebuildPlayerNoobMesh(); else applyPlayerAppearance();
+        }
+        selectLoadoutItem(item.id);
+        showToast("Skin " + item.name + ": " + pal[skKey].name, "#fde047");
+      };
+      skBox.appendChild(b);
+    });
+  }
 }
 function equipSelectedLoadout() {
   if (currentLdTab === "Killers") {
@@ -1599,11 +1660,12 @@ function equipSelectedLoadout() {
     else showToast("Preferensi Killer: " + killerType, "#c084fc");
   } else if (currentLdTab === "Survivors") {
     survivorChar = selectedLdId; if (playMode === "AI") { playerRole = "SURVIVOR"; nextKillerPlayer = "AI"; }
-    showToast("Equipped Survivor: " + survivorChar, "#38bdf8");
+    showToast("Equipped Survivor: " + survivorChar + " (" + getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar]).name + ")", "#38bdf8");
   } else {
     equippedEmote = selectedLdId; showToast("Equipped Emote: " + (equippedEmote === "WAVE" ? "Melambai" : "Gangnam Style"), "#fde047");
   }
   if (gameState === "LOBBY") rebuildPlayerNoobMesh();
+  else applyPlayerAppearance();
   renderLoadoutGrid(); updateUIState(); updateCommandPanelUI();
 }
 
@@ -2715,14 +2777,14 @@ function applyPlayerAppearance() {
   if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
   const i0 = survivorChar === "007n7", isS = survivorChar === "SHEDLETSKY";
   playerNoob.is007 = i0; playerNoob.isShed = isS;
+  const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
   if (playerNoob.parts) {
     if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = i0;
     if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
     if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
-    const lc = i0 ? 0xf8d9b0 : 0xf5cd30, lg = i0 ? 0x1b2a4a : (isS ? 0x1b5eb8 : 0x4b974b), tc = i0 ? 0x2856a3 : (isS ? 0xffffff : 0x0d69ac);
-    setPartCol(playerNoob.parts.torso, tc); setPartCol(playerNoob.parts.head, lc);
-    setPartCol(playerNoob.parts.lArm, isS ? 0xffffff : lc); setPartCol(playerNoob.parts.rArm, isS ? 0xffffff : lc);
-    setPartCol(playerNoob.parts.lLeg, lg); setPartCol(playerNoob.parts.rLeg, lg);
+    setPartCol(playerNoob.parts.torso, sk.torso); setPartCol(playerNoob.parts.head, sk.skin);
+    setPartCol(playerNoob.parts.lArm, sk.arm); setPartCol(playerNoob.parts.rArm, sk.arm);
+    setPartCol(playerNoob.parts.lLeg, sk.legs); setPartCol(playerNoob.parts.rLeg, sk.legs);
   }
 }
 function startNewRound(netCfg) {
