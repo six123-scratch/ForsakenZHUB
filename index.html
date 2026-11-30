@@ -1790,7 +1790,16 @@ function handleNetPacket(d, fromConn) {
     if (isHost) netBroadcast(d, fromConn);
   }
   else if (d.type === "START_ROUND" && !isHost) { currentMap = d.map || "FOREST"; applyMapEnvironment(); doubleTroubleEnabled = !!d.isDT; aiBotsEnabled = !!d.ai; startNewRound(d); }
-  else if (d.type === "END_ROUND" && !isHost) { if (gameState === "INGAME") endRoundToLobby(false); }
+  else if (d.type === "END_ROUND" && !isHost) {
+  if (gameState === "INGAME") endRoundToLobby(!!d.killerWon);
+} else if (d.type === "REMOTE_KILL_ANIM") {
+  const killerObj = activeKillers.find(function(k){ return k.kType === d.killerType; }) || activeKillers[0];
+  if (killerObj) {
+    const fakeVictim = { position: new THREE.Vector3(d.vx, 0, d.vz), rotation: new THREE.Euler(0, d.vry, 0), is007: d.vType === "007", isShed: d.vType === "shed", isRemotePeer: false, alive: false, visible: false, parts: { c00lguiTab: { visible: false }, fireMesh: { visible: false } } };
+    playKillAnimation(killerObj, fakeVictim);
+  }
+  if (isHost) netBroadcast(d, fromConn);
+}
   else if (d.type === "AI_SYNC" && !isHost) { syncAIBotsFromHost(d.list); }
   else if (d.type === "GEN_DONE") { const g = generators.find(function(x){ return x.id === d.genId; }); if (g && !g.done) completeGenerator(g, "TEMAN"); if (isHost) netBroadcast(d, fromConn); }
   else if (d.type === "HIT_PLAYER") {
@@ -2026,6 +2035,9 @@ function deliverHitToTarget(s, dmg, k) {
 function playKillAnimation(k, v) {
   if (k.state === "KILLING") return;
   k.state = "KILLING";
+  if (playMode === "MULTIPLAYER" && !v.isRemoteSim) {
+    netBroadcast({ type: "REMOTE_KILL_ANIM", killerType: k.kType, vx: v.position.x, vz: v.position.z, vry: v.rotation ? v.rotation.y : 0, vType: v.is007 ? "007" : (v.isShed ? "shed" : "noob") });
+  }
   if (clones.indexOf(v) === -1 && !lmsTriggered) {
     timerSeconds += 30; showToast("+30 DETIK (SURVIVOR GUGUR!)", "#f44"); killedLocations.push(v.position.clone());
     if (k === activeKillers[0] && k.kType === "1x1x1x1" && rejuvenateCharges < 1) { rejuvenateCharges = 1; document.getElementById("label-s4").innerText = "Rejuvenate [T] (1)"; }
@@ -2633,6 +2645,8 @@ function startNewRound(netCfg) {
 }
 
 function endRoundToLobby(killerWon) {
+  if (playMode === "MULTIPLAYER" && isHost) netBroadcast({ type: "END_ROUND", killerWon: !!killerWon });
+  clearRoundTimers(); closePuzzle(); closeNPCModal(); closeLoadout(); clearObservantVisuals(); clearAllEffects(); stopAndResetAllAudio(); stopEmote(playerNoob); exitFreecam();
   clearRoundTimers(); closePuzzle(); closeNPCModal(); closeLoadout(); clearObservantVisuals(); clearAllEffects(); stopAndResetAllAudio(); stopEmote(playerNoob); exitFreecam();
   document.getElementById("blind-overlay").style.display = "none";
   fakeGenerators.forEach(function(fg){ scene.remove(fg.group); }); fakeGenerators.length = 0;
@@ -2797,6 +2811,38 @@ function useShedSlash() {
       }
     });
   });
+}
+  function use007Clone() {
+  if (cdQ || isCastingC00lgui || isPlayerDead || gameState !== "INGAME") return;
+  cdQ = true; animateCD("cd-q", 27, function(){ cdQ = false; });
+  const c = createR6("007"); c.position.copy(playerNoob.position); c.rotation.copy(playerNoob.rotation); c.hp = 100; c.alive = true; c.mode = injectModes[injectIdx]; c.patrolTarget = new THREE.Vector3((Math.random() - 0.5) * 140, 0, (Math.random() - 0.5) * 140);
+  scene.add(c); clones.push(c); tempObjects.push(c);
+  const clDur = c.mode === "Cursor" ? 5000 : 10000;
+  if (playMode === "MULTIPLAYER") netBroadcast({ type: "ABILITY_FX", kind: "CLONE", id: myNetId, x: c.position.x, z: c.position.z, ry: c.rotation.y, tx: c.patrolTarget.x, tz: c.patrolTarget.z, mode: c.mode, dur: clDur });
+  safeTimeout(function(){ c.alive = false; scene.remove(c); const i = clones.indexOf(c); if (i > -1) clones.splice(i, 1); }, clDur);
+  playerNoob.isUndetectable = true; playerNoob.isGhostInvis = true; addStatusEffect("invis", "INVISIBLE + UNDETECTABLE", "#0fc", 5);
+  const pParts = [playerNoob.parts.torso, playerNoob.parts.head, playerNoob.parts.lArm, playerNoob.parts.rArm, playerNoob.parts.lLeg, playerNoob.parts.rLeg];
+  pParts.forEach(function(p){ setPartOp(p, 0.15); });
+  safeTimeout(function(){ playerNoob.isUndetectable = false; playerNoob.isGhostInvis = false; pParts.forEach(function(p){ setPartOp(p, 1); }); }, 5000);
+}
+function cancelC00lgui() { if (!isCastingC00lgui) return; isCastingC00lgui = false; playerNoob.parts.c00lguiTab.visible = false; removeStatusEffect("c00lgui"); if (sfx.gui && !sfx.gui.paused) sfx.gui.pause(); }
+function use007C00lgui() {
+  if (cdE || isCastingC00lgui || isPlayerDead || gameState !== "INGAME") return;
+  cdE = true; animateCD("cd-e", 50, function(){ cdE = false; }); playSFX(sfx.gui); isCastingC00lgui = true; playerNoob.parts.c00lguiTab.visible = true; addStatusEffect("c00lgui", "c00lgui TELEPORT", "#f33", 6);
+  safeTimeout(function(){
+    if (!isCastingC00lgui) return; isCastingC00lgui = false; playerNoob.parts.c00lguiTab.visible = false; removeStatusEffect("c00lgui");
+    const ox = playerNoob.position.x, oz = playerNoob.position.z, fs = getFarthestSpawn(playerNoob.position);
+    playerNoob.position.set(fs.x, 0, fs.z);
+    spawnTeleportFX({ x: ox, z: oz }, 0xff2244); spawnTeleportFX({ x: fs.x, z: fs.z }, 0x00ffff);
+    if (playMode === "MULTIPLAYER") netBroadcast({ type: "ABILITY_FX", kind: "TP_FX", id: myNetId, ox: ox, oz: oz, nx: fs.x, nz: fs.z });
+    showToast("TELEPORT BERHASIL!", "#0fc");
+  }, 5500);
+}
+function use007Inject() {
+  if (isPlayerDead || gameState !== "INGAME") return;
+  injectIdx = (injectIdx + 1) % injectModes.length;
+  document.getElementById("label-s3").innerText = "Inject: " + injectModes[injectIdx];
+  showToast("Mode Clone: " + injectModes[injectIdx], "#38bdf8");
 }
   function playConsumeAnimation(col, cb) {
   isDrinkingOrEating = true;
