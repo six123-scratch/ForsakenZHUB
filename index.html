@@ -401,7 +401,9 @@ window.onerror = function(msg, url, line, col) {
 <audio id="sfx-corrupt" preload="auto"><source src="corrupt.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-pizza" preload="auto"><source src="pizza.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-minion-spawn" preload="auto"><source src="minion_spawn.mp3" type="audio/mpeg"></audio>
-
+<video id="lobby-tv-video" loop muted autoplay playsinline crossorigin="anonymous" style="display:none;">
+  <source src="trailer.mp4" type="video/mp4">
+</video>
 <div id="survivor-hud-list"></div>
 <div id="player-bars">
   <div id="hud-portrait">NOOB</div>
@@ -888,7 +890,20 @@ function createFace(bg, mode) {
   else if (mode === "red") { x.fillStyle = "#000"; x.beginPath(); x.ellipse(42, 45, 8, 14, 0, 0, Math.PI * 2); x.ellipse(86, 45, 8, 14, 0, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(64, 72, 30, 0.1 * Math.PI, 0.9 * Math.PI, false); x.lineWidth = 7; x.stroke(); }
   else if (mode === "shed") { x.fillStyle = "#000"; x.beginPath(); x.arc(44, 45, 8, 0, Math.PI * 2); x.arc(84, 45, 8, 0, Math.PI * 2); x.fill(); x.fillStyle = "#823"; x.beginPath(); x.arc(64, 72, 26, 0, Math.PI, false); x.fill(); x.lineWidth = 4; x.stroke(); }
   else if (mode === "scared") { x.fillStyle = "#fff"; x.beginPath(); x.arc(42, 46, 13, 0, Math.PI * 2); x.arc(86, 46, 13, 0, Math.PI * 2); x.fill(); x.lineWidth = 4; x.strokeStyle = "#000"; x.stroke(); x.fillStyle = "#000"; x.beginPath(); x.arc(42, 46, 4, 0, Math.PI * 2); x.arc(86, 46, 4, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(64, 88, 12, 18, 0, 0, Math.PI * 2); x.fill(); }
-  else if (mode === "noli") {
+  else if (mode === "operator") {
+    x.fillStyle = "#08080a"; x.fillRect(10, 28, 108, 72);
+    for (let py = 32; py < 96; py += 16) for (let px = 14; px < 114; px += 16) {
+      x.fillStyle = ((px + py) % 32 === 0) ? "#1f2937" : "#000000"; x.fillRect(px, py, 14, 14);
+    }
+    x.fillStyle = "#ffffff"; x.font = "bold 15px monospace"; x.textAlign = "center"; x.fillText("CENSORED", 64, 68);
+  } else if (mode === "spectre") {
+    x.fillStyle = "#030305"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#ffffff";
+    // Mata kiri berbentuk jajar genjang vertikal
+    x.beginPath(); x.moveTo(32, 34); x.lineTo(48, 22); x.lineTo(48, 68); x.lineTo(32, 80); x.closePath(); x.fill();
+    // Mata kanan berbentuk jajar genjang vertikal
+    x.beginPath(); x.moveTo(80, 22); x.lineTo(96, 34); x.lineTo(96, 80); x.lineTo(80, 68); x.closePath(); x.fill();
+  } else if (mode === "noli") {
     x.fillStyle = "#ece3f0"; x.fillRect(0, 0, 64, 128); x.fillStyle = "#2b084d"; x.fillRect(64, 0, 64, 128);
     x.fillStyle = "#090212"; x.beginPath(); x.ellipse(34, 48, 11, 14, 0.15, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#05010a"; x.beginPath(); x.arc(94, 48, 15, 0, Math.PI * 2); x.fill();
@@ -909,12 +924,12 @@ function setPartOp(p, op) { if (!p || !p.material) return; if (Array.isArray(p.m
 function mkSword(col) { const sw = new THREE.Group(), bl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.6, 0.1), new THREE.MeshStandardMaterial({ color: col, emissive: col === 0x00ff33 ? 0x004400 : 0x000000 })), cr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.15, 0.2), new THREE.MeshStandardMaterial({ color: col === 0xd4af37 ? 0xd4af37 : 0x111111 })); bl.position.y = 1.3; cr.position.y = 0.1; sw.add(bl, cr); return sw; }
 
 function createR6(charType) {
-  const g = new THREE.Group(), isRed = charType === "c00lkidd", is1x = charType === "1x", isNoli = charType === "noli";
-  const is007 = charType === "007", isShed = charType === "shed", isZom = charType === "zombie", isScared = charType === "scaredNoob", isShop = charType === "shopkeeper";
-  const bc = isRed ? 0xd40000 : (is1x ? 0x00ff33 : (isNoli ? 0x2e1065 : (isZom ? 0x11aa33 : (isShed ? 0xffffff : (is007 ? 0x2856a3 : (isShop ? 0x7c3aed : 0x0d69ac))))));
-  const lc = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x1e073b : (isZom ? 0x11aa33 : (isShed ? 0xf5cd30 : (is007 ? 0xf8d9b0 : 0xf5cd30)))));
-  const lg = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x0c0217 : (isZom ? 0x0d6622 : (isShed ? 0x1b5eb8 : (is007 ? 0x1b2a4a : (isShop ? 0x1e293b : 0x4b974b))))));
+  const is007 = charType === "007", isShed = charType === "shed", isZom = charType === "zombie", isScared = charType === "scaredNoob", isShop = charType === "shopkeeper", isOp = charType === "operator", isSpec = charType === "spectre";
+  const bc = isRed ? 0xd40000 : (is1x ? 0x00ff33 : (isNoli ? 0x2e1065 : (isZom ? 0x11aa33 : (isShed ? 0xffffff : (is007 ? 0x2856a3 : (isShop ? 0x7c3aed : (isOp ? 0x111318 : (isSpec ? 0x040406 : 0x0d69ac))))))));
+  const lc = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x1e073b : (isZom ? 0x11aa33 : (isShed ? 0xf5cd30 : (is007 ? 0xf8d9b0 : (isOp ? 0xf5cd30 : (isSpec ? 0x040406 : 0xf5cd30)))))));
+  const lg = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x0c0217 : (isZom ? 0x0d6622 : (isShed ? 0x1b5eb8 : (is007 ? 0x1b2a4a : (isShop ? 0x1e293b : (isOp ? 0x0a0b0e : (isSpec ? 0x040406 : 0x4b974b))))))));
   const mb = new THREE.MeshStandardMaterial({ color: bc, transparent: is1x, opacity: is1x ? 0.6 : 1 }), ml = new THREE.MeshStandardMaterial({ color: lc }), mg = new THREE.MeshStandardMaterial({ color: lg });
+  let tm = mb, lm = isOp ? new THREE.MeshStandardMaterial({ color: 0x111318 }) : ml, rm = isOp ? new THREE.MeshStandardMaterial({ color: 0x111318 }) : ml;
   let tm = mb, lm = ml, rm = ml;
   if (isNoli) { tm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35, metalness: 0.25 }); lm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35 }); rm = new THREE.MeshStandardMaterial({ color: 0x080212, roughness: 0.45, metalness: 0.4 }); }
   else if (isRed) { const st = createC00lkiddSpan(), mk = function(t){ return new THREE.MeshStandardMaterial({ map: t }); }, sr = function(){ return new THREE.MeshStandardMaterial({ color: 0xd40000 }); }; tm = [sr(), sr(), sr(), sr(), sr(), mk(st.torsoTex)]; rm = [sr(), sr(), sr(), sr(), sr(), mk(st.rArmTex)]; lm = [sr(), sr(), sr(), sr(), sr(), mk(st.lArmTex)]; }
@@ -929,10 +944,27 @@ function createR6(charType) {
     const bitMat = new THREE.MeshBasicMaterial({ color: 0xd8b4fe }); [[-1.2, 0.9, 0.6], [1.25, -0.4, 0.55], [0.4, 1.1, 0.7]].forEach(function(bp){ const bt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), bitMat); bt.position.set(bp[0], bp[1], bp[2]); torso.add(bt); });
   }
 
-  const fMode = isNoli ? "noli" : (isRed ? "red" : (is1x ? "1x" : (isShed ? "shed" : (isScared ? "scared" : "norm")))), fBg = isRed ? "#d40000" : (is1x ? "#111111" : (isZom ? "#11aa33" : (is007 ? "#f8d9b0" : "#f5cd30")));
+const fMode = isNoli ? "noli" : (isRed ? "red" : (is1x ? "1x" : (isShed ? "shed" : (isScared ? "scared" : (isOp ? "operator" : (isSpec ? "spectre" : "norm")))))), fBg = isRed ? "#d40000" : (is1x ? "#111111" : (isZom ? "#11aa33" : (is007 ? "#f8d9b0" : (isSpec ? "#030305" : "#f5cd30"))));
   const hm = [new THREE.MeshStandardMaterial({ color: lc }), new THREE.MeshStandardMaterial({ color: lc }), new THREE.MeshStandardMaterial({ color: lc }), new THREE.MeshStandardMaterial({ color: lc }), new THREE.MeshStandardMaterial({ color: lc }), new THREE.MeshStandardMaterial({ map: createFace(fBg, fMode) })];
   const head = new THREE.Mesh(G_HEAD, hm); head.position.y = 4.65; head.castShadow = true;
-
+if (isOp) {
+    const fedora = new THREE.Group();
+    const fBrim = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0x0d0d10 }));
+    const fBand = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); fBand.position.y = 0.15;
+    const fTop = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.62, 16), new THREE.MeshStandardMaterial({ color: 0x111318 })); fTop.position.y = 0.54;
+    fedora.add(fBrim, fBand, fTop); fedora.position.y = 0.68; head.add(fedora);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.4, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); tie.position.set(0, 0.1, -0.5); torso.add(tie);
+    const tieMid = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.15), new THREE.MeshStandardMaterial({ color: 0x09090b })); tieMid.position.set(0, 0.05, -0.51); torso.add(tieMid);
+  }
+  if (isSpec) {
+    const topHat = new THREE.Group();
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.35, metalness: 0.25 });
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.26, 0.1, 20), hatMat);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.64, 1.18, 20), hatMat); crown.position.y = 0.64;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.65, 0.16, 20), new THREE.MeshStandardMaterial({ color: 0x050507 })); band.position.y = 0.14;
+    topHat.add(brim, crown, band); topHat.position.y = 0.68; topHat.rotation.z = -0.06; head.add(topHat);
+    g.scale.set(1.22, 1.48, 1.22);
+  }
   let eyeFlare = null, noliStar = null, noliShadowRing = null;
   if (is1x) {
     eyeFlare = new THREE.Group(); eyeFlare.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xff0000 })), new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 0.08), new THREE.MeshBasicMaterial({ color: 0xff2222 })), new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })));
@@ -984,53 +1016,84 @@ function createR6(charType) {
   g.isAttackAnim = false; g.isRagdolled = false; g.isSlamming = false; g.targetYaw = 0;
   return g;
 }
-  // LOBBY FORSAKEN KABIN + AREA LUAR + 5 NPC
+// LOBBY FORSAKEN KABIN (BISA MASUK + TV VIDEO) + AREA LUAR + NPC
 const lobbyGroup = new THREE.Group(); lobbyGroup.position.set(0, 70, 0); scene.add(lobbyGroup);
 const lobbyBoxes = [];
-function addLobbyBox(x, z, w, d, topY) { lobbyBoxes.push({ minX: x - w / 2 - 1.1, maxX: x + w / 2 + 1.1, minZ: z - d / 2 - 1.1, maxZ: z + d / 2 + 1.1, rawMinX: x - w / 2, rawMaxX: x + w / 2, rawMinZ: z - d / 2, rawMaxZ: z + d / 2, topY: topY }); }
+function addLobbyBox(x, z, w, d, topY, minY) {
+  lobbyBoxes.push({ minX: x - w / 2 - 1.1, maxX: x + w / 2 + 1.1, minZ: z - d / 2 - 1.1, maxZ: z + d / 2 + 1.1, rawMinX: x - w / 2, rawMaxX: x + w / 2, rawMinZ: z - d / 2, rawMaxZ: z + d / 2, topY: topY, minY: minY || 0 });
+}
 const woodDark = new THREE.MeshStandardMaterial({ color: 0x372314, roughness: 0.9 }), woodFloorMat = new THREE.MeshStandardMaterial({ color: 0x54361e, roughness: 0.85 }), stoneLobbyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.95 }), grassLobbyMat = new THREE.MeshStandardMaterial({ color: 0x1f291e, roughness: 0.95 });
 const lobbyGround = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), grassLobbyMat); lobbyGround.rotation.x = -Math.PI / 2; lobbyGround.position.y = 0.05; lobbyGround.receiveShadow = true; lobbyGroup.add(lobbyGround);
 const lobbyDeck = new THREE.Mesh(new THREE.BoxGeometry(68, 2.2, 68), woodFloorMat); lobbyDeck.position.set(0, 1.1, 0); lobbyDeck.receiveShadow = true; lobbyGroup.add(lobbyDeck);
+
 const cabinWallMat = new THREE.MeshStandardMaterial({ color: 0x24160d, roughness: 0.95 });
-const cabinBody1 = new THREE.Mesh(new THREE.BoxGeometry(44, 11, 28), cabinWallMat); cabinBody1.position.set(0, 6.5, -18); cabinBody1.castShadow = true; lobbyGroup.add(cabinBody1); addLobbyBox(0, -18, 44, 28, 82);
-const balconyFloor = new THREE.Mesh(new THREE.BoxGeometry(46, 1.2, 10), woodFloorMat); balconyFloor.position.set(0, 12, -4); lobbyGroup.add(balconyFloor); addLobbyBox(0, -4, 46, 10, 82.6);
-const cabinBody2 = new THREE.Mesh(new THREE.BoxGeometry(40, 9, 20), cabinWallMat); cabinBody2.position.set(0, 16.5, -18); lobbyGroup.add(cabinBody2); addLobbyBox(0, -18, 40, 20, 91);
+// Dinding kabin berongga dengan pintu masuk di tengah (x = -3 sampai +3)
+function mkCabinWall(x, y, z, w, h, d, minY) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cabinWallMat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; lobbyGroup.add(m);
+  addLobbyBox(x, z, w, d, 70 + y + h / 2, minY || 70);
+}
+mkCabinWall(0, 6.5, -32, 44, 11, 1.6, 70);      // Dinding belakang
+mkCabinWall(-21.2, 6.5, -18, 1.6, 11, 28, 70); // Dinding kiri
+mkCabinWall(21.2, 6.5, -18, 1.6, 11, 28, 70);  // Dinding kanan
+mkCabinWall(-12.5, 6.5, -4, 19, 11, 1.6, 70);  // Dinding depan kiri
+mkCabinWall(12.5, 6.5, -4, 19, 11, 1.6, 70);   // Dinding depan kanan
+const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(6, 3.4, 1.6), cabinWallMat); doorHeader.position.set(0, 10.3, -4); lobbyGroup.add(doorHeader);
+const cabinFloor2 = new THREE.Mesh(new THREE.BoxGeometry(44, 1.0, 29), woodFloorMat); cabinFloor2.position.set(0, 12.1, -18); lobbyGroup.add(cabinFloor2);
+addLobbyBox(0, -18, 44, 29, 82.6, 81.5);
+
+// Dekorasi & Pencahayaan di dalam Kabin + TV Pemutar Video!
+const cabinLight = new THREE.PointLight(0xffb870, 2.8, 48); cabinLight.position.set(0, 9.5, -18); lobbyGroup.add(cabinLight);
+const cabinRug = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.95 })); cabinRug.rotation.x = -Math.PI / 2; cabinRug.position.set(0, 2.25, -18); lobbyGroup.add(cabinRug);
+const tvStand = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 2.2), woodDark); tvStand.position.set(0, 3.3, -29.6); lobbyGroup.add(tvStand);
+addLobbyBox(0, -29.6, 10, 2.2, 74.5, 70);
+const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(11.6, 6.6, 0.5), new THREE.MeshStandardMaterial({ color: 0x09090b })); tvFrame.position.set(0, 7.6, -29.8); lobbyGroup.add(tvFrame);
+const tvVideoEl = document.getElementById("lobby-tv-video");
+const tvTex = new THREE.VideoTexture(tvVideoEl); tvTex.minFilter = THREE.LinearFilter; tvTex.magFilter = THREE.LinearFilter;
+const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 5.8), new THREE.MeshBasicMaterial({ map: tvTex })); tvScreen.position.set(0, 7.6, -29.52); lobbyGroup.add(tvScreen);
+
+const balconyFloor = new THREE.Mesh(new THREE.BoxGeometry(46, 1.2, 10), woodFloorMat); balconyFloor.position.set(0, 12, -4); lobbyGroup.add(balconyFloor); addLobbyBox(0, -4, 46, 10, 82.6, 81.5);
+const cabinBody2 = new THREE.Mesh(new THREE.BoxGeometry(40, 9, 20), cabinWallMat); cabinBody2.position.set(0, 16.5, -18); lobbyGroup.add(cabinBody2); addLobbyBox(0, -18, 40, 20, 91, 81.5);
 const mainRoof1 = new THREE.Mesh(new THREE.BoxGeometry(50, 2, 34), woodDark); mainRoof1.position.set(0, 21.5, -18); mainRoof1.rotation.x = 0.18; lobbyGroup.add(mainRoof1);
-[-19, -9, 9, 19].forEach(function(px){ const pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 12, 1.6), woodDark); pil.position.set(px, 6.5, 0); lobbyGroup.add(pil); addLobbyBox(px, 0, 1.6, 1.6, 82); });
-[[-68,0,2,140],[68,0,2,140],[0,68,140,2],[0,-68,140,2]].forEach(function(f){ const fMesh = new THREE.Mesh(new THREE.BoxGeometry(f[2], 5, f[3]), woodDark); fMesh.position.set(f[0], 2.5, f[1]); lobbyGroup.add(fMesh); addLobbyBox(f[0], f[1], f[2], f[3], 77); });
+[-19, -9, 9, 19].forEach(function(px){ const pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 12, 1.6), woodDark); pil.position.set(px, 6.5, 0); lobbyGroup.add(pil); addLobbyBox(px, 0, 1.6, 1.6, 82, 70); });
+[[-68,0,2,140],[68,0,2,140],[0,68,140,2],[0,-68,140,2]].forEach(function(f){ const fMesh = new THREE.Mesh(new THREE.BoxGeometry(f[2], 5, f[3]), woodDark); fMesh.position.set(f[0], 2.5, f[1]); lobbyGroup.add(fMesh); addLobbyBox(f[0], f[1], f[2], f[3], 77, 70); });
 const pathStone = new THREE.Mesh(new THREE.BoxGeometry(12, 0.3, 55), stoneLobbyMat); pathStone.position.set(0, 1.2, 35); lobbyGroup.add(pathStone);
-[[-42,30],[42,32],[-38,55],[38,52],[-52,-20],[52,-22]].forEach(function(tp){ const tr = new THREE.Mesh(new THREE.BoxGeometry(2.4, 18, 2.4), woodDark); tr.position.set(tp[0], 9, tp[1]); const fol = new THREE.Mesh(new THREE.BoxGeometry(11, 8, 11), new THREE.MeshStandardMaterial({ color: 0x3b1010, roughness: 0.9 })); fol.position.set(tp[0], 19, tp[1]); lobbyGroup.add(tr, fol); addLobbyBox(tp[0], tp[1], 2.8, 2.8, 88); });
+[[-42,30],[42,32],[-38,55],[38,52],[-52,-20],[52,-22]].forEach(function(tp){ const tr = new THREE.Mesh(new THREE.BoxGeometry(2.4, 18, 2.4), woodDark); tr.position.set(tp[0], 9, tp[1]); const fol = new THREE.Mesh(new THREE.BoxGeometry(11, 8, 11), new THREE.MeshStandardMaterial({ color: 0x3b1010, roughness: 0.9 })); fol.position.set(tp[0], 19, tp[1]); lobbyGroup.add(tr, fol); addLobbyBox(tp[0], tp[1], 2.8, 2.8, 88, 70); });
 const campfireGrp = new THREE.Group(); campfireGrp.position.set(0, 1.3, 16);
 for (let a = 0; a < 8; a++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.1), stoneLobbyMat); st.position.set(Math.cos(a * Math.PI / 4) * 2.5, 0.4, Math.sin(a * Math.PI / 4) * 2.5); campfireGrp.add(st); }
 const lobbyFireFlame = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.5, 6), new THREE.MeshBasicMaterial({ color: 0xff6600 })); lobbyFireFlame.position.y = 1.9; campfireGrp.add(lobbyFireFlame);
 const lobbyFireLight = new THREE.PointLight(0xff7722, 3.8, 55); lobbyFireLight.position.y = 3.5; campfireGrp.add(lobbyFireLight);
-lobbyGroup.add(campfireGrp); addLobbyBox(0, 16, 4.2, 4.2, 73.5);
+lobbyGroup.add(campfireGrp); addLobbyBox(0, 16, 4.2, 4.2, 73.5, 70);
 function addLobbyPumpkin(x, y, z) { const pk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.2), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 })); pk.position.set(x, y + 0.55, z); const lt = new THREE.PointLight(0xf59e0b, 1.6, 12); lt.position.set(x, y + 0.8, z); lobbyGroup.add(pk, lt); }
 [[-14,2.2,1],[14,2.2,1],[-6,2.2,10],[6,2.2,10],[0,12.6,0]].forEach(function(lp){ addLobbyPumpkin(lp[0], lp[1], lp[2]); });
-[[14,10,3,2,3],[17.2,10,3,3.8,3],[-16,12,3.2,2.2,3.2]].forEach(function(c){ const cr = new THREE.Mesh(new THREE.BoxGeometry(c[2], c[3], c[4]), new THREE.MeshStandardMaterial({ color: 0x926239 })); cr.position.set(c[0], 2.2 + c[3] / 2, c[1]); lobbyGroup.add(cr); addLobbyBox(c[0], c[1], c[2], c[4], LOBBY_FLOOR_Y + c[3] + 1.2); });
-const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 10), woodDark); counter.position.set(22, 3.45, -4); lobbyGroup.add(counter); addLobbyBox(22, -4, 3, 10, 74.8);
+[[14,10,3,2,3],[17.2,10,3,3.8,3],[-16,12,3.2,2.2,3.2]].forEach(function(c){ const cr = new THREE.Mesh(new THREE.BoxGeometry(c[2], c[3], c[4]), new THREE.MeshStandardMaterial({ color: 0x926239 })); cr.position.set(c[0], 2.2 + c[3] / 2, c[1]); lobbyGroup.add(cr); addLobbyBox(c[0], c[1], c[2], c[4], LOBBY_FLOOR_Y + c[3] + 1.2, 70); });
+const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 10), woodDark); counter.position.set(22, 3.45, -4); lobbyGroup.add(counter); addLobbyBox(22, -4, 3, 10, 74.8, 70);
 const dispCola = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); dispCola.position.set(22, 5.2, -6); lobbyGroup.add(dispCola);
 const dispGear = createGearMesh(); dispGear.scale.set(0.65, 0.65, 0.65); dispGear.position.set(22, 5.2, -2); lobbyGroup.add(dispGear);
 
 const lobbyNPCs = [];
 function spawnLobbyNPC(id, charType, name, x, z, rotY, dialog, buildOpts) { const npc = createR6(charType); npc.position.set(x, LOBBY_FLOOR_Y + 1.2, z); npc.rotation.y = rotY; npc.npcId = id; npc.npcName = name; npc.npcDialog = dialog; npc.buildOpts = buildOpts; scene.add(npc); lobbyNPCs.push(npc); }
-spawnLobbyNPC("host", "noob", "Spectre (Host Ronde)", 0, -3, 0, "Selamat datang di Forsaken Lobby! Gunakan Tombol Tas (Inventory) di kiri atas untuk ganti Survivor/Killer/Emote, dan Host Command Panel di kanan atas untuk mulai ronde.", function(){
+// Spectre: tinggi hitam semua di luar kabin + topi tinggi + mata jajar genjang vertikal
+spawnLobbyNPC("host", "spectre", "Spectre (Penguasa Alam)", -10, 28, 0.4, "Selamat datang di Forsaken Lobby... Masuklah ke dalam kabin untuk melihat TV atau bersiap menghadapi ronde berikutnya.", function(){
   return [{ label: "Buka Inventory (Tas)", fn: function(){ closeNPCModal(); openLoadout("Survivors"); } }];
 });
-spawnLobbyNPC("multiplayer_npc", "007", "Kaelen (Operator Server)", 12, 14, -0.6, "Mau mabar bareng teman? Pilih buat room untuk dapat kode, atau masukkan kode room temanmu!", function(){
+// Operator Server: di luar kabin, fedora hitam putih, jas & celana hitam, muka disensor
+spawnLobbyNPC("multiplayer_npc", "operator", "Operator Server", 12, 14, -0.6, "Mau mabar bareng teman? Pilih buat room untuk dapat kode, atau masukkan kode room temanmu!", function(){
   return [
     { label: "👑 Buat Room (Make Room)", fn: function(){ closeNPCModal(); showHostRoomUI(); } },
     { label: "🔑 Masuk Room (Enter Code)", fn: function(){ closeNPCModal(); showJoinRoomUI(); } },
     { label: "Main Offline vs AI", fn: function(){ selectPlayMode("AI"); closeNPCModal(); showToast("Mode: AI Offline", "#0fc"); } }
   ];
 });
-spawnLobbyNPC("shed", "shed", "Shedletsky (Pelatih)", -12, 6, 0.8, "Blame John! Pakai pedang [Q] untuk stun Killer 3 detik dan ayam goreng [E] buat pulihkan HP.", function(){
-  return [{ label: "Equip SHEDLETSKY", fn: function(){ survivorChar = "SHEDLETSKY"; applyPlayerAppearance(); updateUIState(); showToast("Equipped: SHEDLETSKY!", "#fc0"); closeNPCModal(); } }];
-});
-spawnLobbyNPC("007", "007", "007n7 (Hacker)", -14, -6, 0.2, "Aku bisa buat klon pengecoh [Q] dan teleport ke ujung map pakai c00lgui [E].", function(){
+// 007n7 di luar kabin
+spawnLobbyNPC("007", "007", "007n7 (Hacker)", -14, 10, 0.4, "Aku berjaga di luar kabin. Pakai klon pengecoh [Q] dan teleport ke ujung map pakai c00lgui [E]!", function(){
   return [{ label: "Equip 007n7", fn: function(){ survivorChar = "007n7"; applyPlayerAppearance(); updateUIState(); showToast("Equipped: 007n7!", "#0fc"); closeNPCModal(); } }];
 });
-spawnLobbyNPC("brandon", "shopkeeper", "Brandon (Info Map & Puzzle)", 19, -4, -Math.PI / 2, "Ada 5 Generator asli. Hati-hati jika Killer-nya Noli: ada 2 Fake Generator berkabel hitam yang memicu Hallucination!", function(){
+// Survivor di dalam kabin: Shedletsky & Noob
+spawnLobbyNPC("shed", "shed", "Shedletsky (Pelatih)", 9, -18, -0.5, "Blame John! Di dalam kabin lebih hangat. Pakai pedang [Q] untuk stun Killer 3 detik dan ayam goreng [E] buat pulihkan HP.", function(){
+  return [{ label: "Equip SHEDLETSKY", fn: function(){ survivorChar = "SHEDLETSKY"; applyPlayerAppearance(); updateUIState(); showToast("Equipped: SHEDLETSKY!", "#fc0"); closeNPCModal(); } }];
+});
+spawnLobbyNPC("noob_inside", "noob", "Noob (Survivor)", -8, -16, 0.5, "Lagi nonton TV di dalam kabin nih! Kalau butuh Ghostburger [Q], Slateskin [E], dan Bloxy Cola [R], pakai saja karakterku!", function(){
   return [{ label: "Equip NOOB", fn: function(){ survivorChar = "NOOB"; applyPlayerAppearance(); updateUIState(); showToast("Equipped: NOOB!", "#38bdf8"); closeNPCModal(); } }];
 });
 
@@ -1047,7 +1110,7 @@ function getNearestLobbyNPC(pos) { let best = null, minD = 5.5; lobbyNPCs.forEac
 function moveLobbyWithJump(p, vx, vz) {
   const nx = p.position.x + vx, nz = p.position.z + vz;
   function getGroundY(tx, tz) { let gy = LOBBY_FLOOR_Y + 1.2; for (let i = 0; i < lobbyBoxes.length; i++) { const b = lobbyBoxes[i]; if (tx >= b.rawMinX - 0.7 && tx <= b.rawMaxX + 0.7 && tz >= b.rawMinZ - 0.7 && tz <= b.rawMaxZ + 0.7 && p.position.y >= b.topY - 0.8) gy = Math.max(gy, b.topY); } return gy; }
-  function blocked(tx, tz) { if (tx < -66 || tx > 66 || tz < -66 || tz > 66) return true; for (let i = 0; i < lobbyBoxes.length; i++) { const b = lobbyBoxes[i]; if (tx >= b.minX && tx <= b.maxX && tz >= b.minZ && tz <= b.maxZ && p.position.y < b.topY - 0.4) return true; } return false; }
+  function blocked(tx, tz) { if (tx < -66 || tx > 66 || tz < -66 || tz > 66) return true; for (let i = 0; i < lobbyBoxes.length; i++) { const b = lobbyBoxes[i]; if (tx >= b.minX && tx <= b.maxX && tz >= b.minZ && tz <= b.maxZ && p.position.y + 4.4 > b.minY && p.position.y < b.topY - 0.4) return true; } return false; }
   if (!blocked(nx, nz)) { p.position.x = nx; p.position.z = nz; } else if (!blocked(nx, p.position.z)) p.position.x = nx; else if (!blocked(p.position.x, nz)) p.position.z = nz;
   playerVY -= 0.022; p.position.y += playerVY;
   const gY = getGroundY(p.position.x, p.position.z);
@@ -2168,13 +2231,13 @@ let camYaw = 0, camPitch = 0.2, isPointerLocked = false, isMouseDown = false, pr
 function enterFreecam() {
   if (gameState !== "LOBBY" && gameState !== "INGAME") return;
   isFreecam = true; freecamPos.copy(camera.position); freecamYaw = camYaw; freecamPitch = -camPitch;
-  document.getElementById("freecam-bar").style.display = "flex";
+  updateUIState();
   showToast("Freecam Aktif (Ctrl+C untuk keluar)", "#38bdf8");
 }
 function exitFreecam() {
   if (!isFreecam) return;
   isFreecam = false;
-  document.getElementById("freecam-bar").style.display = "none";
+  updateUIState();
   showToast("Kembali ke Kamera Normal", "#0fc");
 }
 function toggleFreecam() { if (isFreecam) exitFreecam(); else enterFreecam(); }
@@ -2233,6 +2296,13 @@ function updateSkillButtonsForRole() {
   }
 }
 function updateUIState() {
+  document.getElementById("freecam-bar").style.display = isFreecam ? "flex" : "none";
+  if (isFreecam) {
+    ["top-hud", "gen-status", "lobby-side-btns", "btn-emote-ingame", "btn-cmd-panel", "cmd-panel-modal", "btn-shiftlock", "player-bars", "skills-container", "inventory-bar", "survivor-hud-list", "spectate-panel", "interact-prompt", "start-hint", "crosshair", "status-effects"].forEach(function(id){
+      const el = document.getElementById(id); if (el) el.style.display = "none";
+    });
+    return;
+  }
   const isCut = (gameState === "INTRO" || gameState === "OUTRO" || gameState === "LOADING" || gameState === "TITLE");
   document.getElementById("top-hud").style.display = isCut ? "none" : "flex";
   document.getElementById("gen-status").style.display = gameState === "INGAME" ? "block" : "none";
@@ -2249,6 +2319,8 @@ function updateUIState() {
   document.getElementById("inventory-bar").style.display = (gameState === "INGAME" && !isPlayerDead && playerRole === "SURVIVOR") ? "flex" : "none";
   dexMarker.visible = gameState === "INGAME" && playerRole === "SURVIVOR" && survivorChar === "007n7" && !isPlayerDead; updateSkillButtonsForRole();
   if (gameState === "LOBBY") document.getElementById("hp-row").style.display = "none";
+  document.getElementById("status-effects").style.display = "flex";
+  document.getElementById("crosshair").style.display = isShiftlock ? "block" : "none";
   updateRoundInfoText();
   updateSurvivorHUDList();
   document.getElementById("spectate-panel").style.display = (gameState === "INGAME" && isPlayerDead && playerRole === "SURVIVOR" && !camFocusOverride) ? "flex" : "none";
