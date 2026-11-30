@@ -1005,76 +1005,69 @@ function createShedSFOTHBack() { const c = document.createElement("canvas"); c.w
   // TEKSTUR & RAMBUT 3D SCENE / PARTY NOOB LENGKAP
 function createPartyNoobTextures() {
   function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
-  const skinCol = "#d9e638", darkBlue = "#101b42", brightBlue = "#254194";
+  const skinCol = "#d9e638", darkBlue = "#10225c", brightBlue = "#2563eb";
 
-  // Wajah Scene: mata garis miring + mulut bergelombang (~)
+  // Wajah Scene Emo
   const faceTex = mk(128, 128, function(x){
     x.fillStyle = skinCol; x.fillRect(0, 0, 128, 128);
     x.fillStyle = "#09090b";
-    // Mata miring emo
     x.beginPath(); x.ellipse(45, 48, 5, 8, -0.2, 0, Math.PI * 2); x.fill();
     x.beginPath(); x.ellipse(83, 48, 5, 8, 0.2, 0, Math.PI * 2); x.fill();
-    // Mulut gelombang cemas (~)
     x.lineWidth = 4; x.lineCap = "round"; x.beginPath();
     x.moveTo(48, 75); x.quadraticCurveTo(56, 70, 64, 76); x.quadraticCurveTo(72, 82, 80, 75); x.stroke();
   });
 
-  // Torso: Tank Top Zebra Biru + Sabuk Studded & Bintang
+  // Torso: Tank Top Zebra Biru Lebih Jelas & Lebar
   const torsoTex = mk(128, 128, function(x){
     x.fillStyle = skinCol; x.fillRect(0, 0, 128, 128);
-    // Tali tank top hitam
-    x.fillStyle = "#09090b"; x.fillRect(32, 0, 6, 26); x.fillRect(90, 0, 6, 26);
-    // Badan tank top biru zebra
-    x.fillStyle = darkBlue; x.fillRect(20, 24, 88, 80);
+    x.fillStyle = "#09090b"; x.fillRect(26, 0, 8, 20); x.fillRect(94, 0, 8, 20);
+    x.fillStyle = darkBlue; x.fillRect(12, 18, 104, 82);
     x.fillStyle = brightBlue;
-    for (let i = 0; i < 7; i++) {
-      x.beginPath(); x.moveTo(22, 28 + i * 11); x.bezierCurveTo(55, 32 + i * 11, 75, 24 + i * 11, 106, 30 + i * 11);
-      x.lineWidth = 5; x.strokeStyle = brightBlue; x.stroke();
+    for (let i = 0; i < 8; i++) {
+      x.beginPath(); x.moveTo(14, 22 + i * 10); x.bezierCurveTo(50, 28 + i * 10, 80, 18 + i * 10, 114, 24 + i * 10);
+      x.lineWidth = 6; x.strokeStyle = brightBlue; x.stroke();
     }
-    // Sabuk hitam studded & bintang di pinggang
-    x.fillStyle = "#09090b"; x.fillRect(20, 94, 88, 18);
+    // Sabuk Studded & Bintang
+    x.fillStyle = "#09090b"; x.fillRect(12, 92, 104, 22);
     x.fillStyle = "#ffffff";
-    for (let s = 24; s <= 100; s += 10) x.fillRect(s, 97, 4, 4);
+    for (let s = 18; s <= 110; s += 12) x.fillRect(s, 95, 5, 5);
     x.fillStyle = "#93c5fd";
-    for (let st = 27; st <= 98; st += 18) x.fillRect(st, 104, 6, 6);
+    for (let st = 22; s <= 108; st += 22) x.fillRect(st, 103, 8, 8);
   });
 
-  // Lengan: Kulit kuning atas + Arm Warmers garis biru hitam & bintang
+  // Arm Warmers Biru Hitam
   const armTex = mk(128, 128, function(x){
-    x.fillStyle = skinCol; x.fillRect(0, 0, 128, 52);
-    x.fillStyle = "#09090b"; x.fillRect(0, 52, 128, 76);
-    x.fillStyle = "#1d4ed8"; x.fillRect(0, 62, 128, 14); x.fillRect(0, 98, 128, 14);
+    x.fillStyle = skinCol; x.fillRect(0, 0, 128, 38);
+    x.fillStyle = "#09090b"; x.fillRect(0, 38, 128, 90);
+    x.fillStyle = "#2563eb"; x.fillRect(0, 48, 128, 16); x.fillRect(0, 88, 128, 16);
     x.fillStyle = "#ffffff";
-    for (let s = 10; s < 120; s += 16) { x.fillRect(s, 82, 6, 6); x.fillRect(s, 116, 6, 6); }
+    for (let s = 8; s < 120; s += 14) { x.fillRect(s, 70, 6, 6); x.fillRect(s, 110, 6, 6); }
   });
 
-  // Kaki Kiri: Renda Hijau + Kaos Kaki Belang PINK & HITAM + Sepatu Skate
+  // Kaki Kiri: Renda Hijau + Belang Pink & Hitam
   const lLegTex = mk(128, 128, function(x){
-    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 28);
-    x.fillStyle = "#4ade80"; x.fillRect(0, 24, 128, 8); // Renda hijau
-    x.fillStyle = skinCol; x.fillRect(0, 32, 128, 20); // Kulit paha
-    // Belang pink & hitam
-    for (let i = 0; i < 4; i++) {
-      x.fillStyle = "#ec4899"; x.fillRect(0, 52 + i * 15, 128, 8);
-      x.fillStyle = "#09090b"; x.fillRect(0, 60 + i * 15, 128, 7);
+    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 24);
+    x.fillStyle = "#4ade80"; x.fillRect(0, 20, 128, 10);
+    x.fillStyle = skinCol; x.fillRect(0, 30, 128, 15);
+    for (let i = 0; i < 5; i++) {
+      x.fillStyle = "#ec4899"; x.fillRect(0, 45 + i * 14, 128, 8);
+      x.fillStyle = "#09090b"; x.fillRect(0, 53 + i * 14, 128, 6);
     }
-    // Sepatu skate hitam putih
-    x.fillStyle = "#09090b"; x.fillRect(0, 112, 128, 16);
-    x.fillStyle = "#ffffff"; x.fillRect(20, 114, 88, 4); x.fillRect(0, 124, 128, 4);
+    x.fillStyle = "#09090b"; x.fillRect(0, 110, 128, 18);
+    x.fillStyle = "#ffffff"; x.fillRect(15, 113, 98, 4); x.fillRect(0, 124, 128, 4);
   });
 
-  // Kaki Kanan: Renda Hijau + Kaos Kaki Belang HIJAU NEON & HITAM + Sepatu Skate
+  // Kaki Kanan: Renda Hijau + Belang Hijau Neon & Hitam
   const rLegTex = mk(128, 128, function(x){
-    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 28);
-    x.fillStyle = "#4ade80"; x.fillRect(0, 24, 128, 8);
-    x.fillStyle = skinCol; x.fillRect(0, 32, 128, 20);
-    // Belang hijau neon & hitam
-    for (let i = 0; i < 4; i++) {
-      x.fillStyle = "#22c55e"; x.fillRect(0, 52 + i * 15, 128, 8);
-      x.fillStyle = "#09090b"; x.fillRect(0, 60 + i * 15, 128, 7);
+    x.fillStyle = "#09090b"; x.fillRect(0, 0, 128, 24);
+    x.fillStyle = "#4ade80"; x.fillRect(0, 20, 128, 10);
+    x.fillStyle = skinCol; x.fillRect(0, 30, 128, 15);
+    for (let i = 0; i < 5; i++) {
+      x.fillStyle = "#22c55e"; x.fillRect(0, 45 + i * 14, 128, 8);
+      x.fillStyle = "#09090b"; x.fillRect(0, 53 + i * 14, 128, 6);
     }
-    x.fillStyle = "#09090b"; x.fillRect(0, 112, 128, 16);
-    x.fillStyle = "#ffffff"; x.fillRect(20, 114, 88, 4); x.fillRect(0, 124, 128, 4);
+    x.fillStyle = "#09090b"; x.fillRect(0, 110, 128, 18);
+    x.fillStyle = "#ffffff"; x.fillRect(15, 113, 98, 4); x.fillRect(0, 124, 128, 4);
   });
 
   return { faceTex: faceTex, torsoTex: torsoTex, armTex: armTex, lLegTex: lLegTex, rLegTex: rLegTex };
@@ -1082,28 +1075,35 @@ function createPartyNoobTextures() {
 
 function createPartyNoobHairModel() {
   const h = new THREE.Group();
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0xe2e838, roughness: 0.65 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0xd9e638, roughness: 0.65 });
+  const darkHairMat = new THREE.MeshStandardMaterial({ color: 0xb8c424, roughness: 0.7 });
   const purpleMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.5 });
   const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.5 });
 
-  // Poni depan tebal menutup sebagian dahi
-  const bangs = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.68, 0.45), hairMat); bangs.position.set(0, 0.46, -0.62); bangs.rotation.z = -0.12;
-  const bangs2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.42), hairMat); bangs2.position.set(-0.35, 0.22, -0.64); bangs2.rotation.z = 0.25;
-  // Mahkota / Rambut atas & belakang runcing
-  const topBun = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.25, 5), hairMat); topBun.position.set(0, 0.95, -0.05); topBun.rotation.x = -0.15;
-  const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.85, 4), hairMat); hornL.position.set(-0.45, 0.82, 0.15); hornL.rotation.z = 0.35;
-  const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.85, 4), hairMat); hornR.position.set(0.45, 0.82, 0.15); hornR.rotation.z = -0.35;
-  const backSpikes = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.35, 0.65), hairMat); backSpikes.position.set(0, 0.15, 0.55);
-  // Untaian rambut kiri bergaris UNGU NEON!
-  const lockLeft = new THREE.Group();
-  lockLeft.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.26), purpleMat));
-  lockLeft.children[1].position.y = -0.55; lockLeft.position.set(-0.68, -0.25, -0.5); lockLeft.rotation.z = 0.22;
-  // Untaian rambut kanan bergaris HIJAU NEON!
-  const lockRight = new THREE.Group();
-  lockRight.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.26), greenMat));
-  lockRight.children[1].position.y = -0.55; lockRight.position.set(0.68, -0.25, -0.5); lockRight.rotation.z = -0.22;
+  // Dasar rambut menutupi kepala
+  const baseHelmet = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.75, 1.36), darkHairMat);
+  baseHelmet.position.set(0, 0.35, 0);
 
-  h.add(bangs, bangs2, topBun, hornL, hornR, backSpikes, lockLeft, lockRight);
+  // Poni depan tebal melengkung
+  const bangL = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.45), hairMat); bangL.position.set(-0.32, 0.28, -0.58); bangL.rotation.z = 0.18;
+  const bangR = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.45), hairMat); bangR.position.set(0.32, 0.28, -0.58); bangR.rotation.z = -0.18;
+
+  // Rambut runcing mengembang di atas & belakang
+  const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.35, 5), hairMat); spikeTop.position.set(0, 1.15, -0.1); spikeTop.rotation.x = -0.12;
+  const spikeBack = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.45, 0.75), hairMat); spikeBack.position.set(0, 0.35, 0.62); spikeBack.rotation.x = 0.25;
+  const spikeLeft = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.95, 4), hairMat); spikeLeft.position.set(-0.75, 0.65, 0.1); spikeLeft.rotation.z = 0.45;
+  const spikeRight = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.95, 4), hairMat); spikeRight.position.set(0.75, 0.65, 0.1); spikeRight.rotation.z = -0.45;
+
+  // Untaian rambut menjuntai di pipi (Kiri ungu, Kanan hijau)
+  const lockLeft = new THREE.Group();
+  lockLeft.add(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 0.25), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.6, 0.27), purpleMat));
+  lockLeft.children[1].position.y = -0.6; lockLeft.position.set(-0.62, -0.15, -0.55); lockLeft.rotation.z = 0.28;
+
+  const lockRight = new THREE.Group();
+  lockRight.add(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 0.25), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.6, 0.27), greenMat));
+  lockRight.children[1].position.y = -0.6; lockRight.position.set(0.62, -0.15, -0.55); lockRight.rotation.z = -0.28;
+
+  h.add(baseHelmet, bangL, bangR, spikeTop, spikeBack, spikeLeft, spikeRight, lockLeft, lockRight);
   h.position.y = 0.42; h.visible = false;
   return h;
 }
