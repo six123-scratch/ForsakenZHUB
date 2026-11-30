@@ -559,11 +559,27 @@ function playSynthTone(freq, dur, type, gainVal) {
   } catch (e) {}
 }
 function unlockAllAudio() {
-  if (isAudioInit) return; isAudioInit = true;
+  if (isAudioInit) return;
+  isAudioInit = true;
   const all = [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
     .concat(cLayers, xLayers, nLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb], Object.values(sfx));
-  all.forEach(function(a){ if (a) { a.load(); a.volume = 0; const p = a.play(); if (p) p.then(function(){ a.pause(); a.currentTime = 0; }).catch(function(){}); } });
-  setTimeout(function(){ if (gameState === "LOBBY" || gameState === "TITLE") startLobbyAudio(); else if (gameState === "INGAME") startRoundAudio(); }, 120);
+  all.forEach(function(a){
+    if (!a) return;
+    try {
+      a.muted = false;
+      a.volume = 0;
+      const p = a.play();
+      if (p) p.then(function(){
+        if (a.volume === 0) { a.pause(); a.currentTime = 0; }
+      }).catch(function(){});
+    } catch (e) {}
+  });
+  const tvVid = document.getElementById("lobby-tv-video");
+  if (tvVid) tvVid.play().catch(function(){});
+  setTimeout(function(){
+    if (gameState === "LOBBY" || gameState === "TITLE") startLobbyAudio();
+    else if (gameState === "INGAME") startRoundAudio();
+  }, 150);
 }
 function playSFX(el) { if (el) { el.volume = 1; el.currentTime = 0; el.play().catch(function(){}); } }
 function playSFXWithFallback(el, fallbackFn) {
