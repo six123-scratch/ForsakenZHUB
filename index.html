@@ -2798,6 +2798,27 @@ function useShedSlash() {
     });
   });
 }
+  function playConsumeAnimation(col, cb) {
+  isDrinkingOrEating = true;
+  playerNoob.heldColorHex = col;
+  if (playerNoob.parts && playerNoob.parts.heldItem) {
+    playerNoob.parts.heldItem.material.color.setHex(col);
+    playerNoob.parts.heldItem.visible = true;
+  }
+  if (playerNoob.parts) {
+    playerNoob.parts.rArm.rotation.set(2.2, 0, -0.4);
+    playerNoob.parts.lArm.rotation.set(2.2, 0, 0.4);
+  }
+  safeTimeout(function(){
+    if (playerNoob.parts && playerNoob.parts.heldItem) playerNoob.parts.heldItem.visible = false;
+    if (playerNoob.parts) {
+      playerNoob.parts.rArm.rotation.set(0, 0, 0);
+      playerNoob.parts.lArm.rotation.set(0, 0, 0);
+    }
+    isDrinkingOrEating = false;
+    if (cb) cb();
+  }, 1400);
+}
 function useBurger() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return; cdQ = true; animateCD("cd-q", 40, function(){ cdQ = false; }); playSFX(sfx.burger);
   playConsumeAnimation(0xd4a373, function(){ playerNoob.hp = Math.min(100, playerNoob.hp + Math.max(6, (100 - playerNoob.hp) * 0.25)); updatePlayerBarsUI(); addStatusEffect("invis", "INVISIBLE", "#0cf", 7); const pParts = [playerNoob.parts.torso, playerNoob.parts.head, playerNoob.parts.lArm, playerNoob.parts.rArm, playerNoob.parts.lLeg, playerNoob.parts.rLeg]; pParts.forEach(function(p){ setPartOp(p, 0.15); }); safeTimeout(function(){ pParts.forEach(function(p){ setPartOp(p, 1); }); }, 7000); });
