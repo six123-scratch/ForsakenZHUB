@@ -13,7 +13,21 @@ window.onerror = function(msg, url, line, col) {
 </script>
 <meta charset="UTF-8">
 <title>Forsaken Z</title>
-<style>
+#f3x-ui{
+    position:fixed;top:70px;right:18px;width:255px;background:rgba(15,17,22,.94);
+    border:2px solid #f59e0b;border-radius:10px;padding:12px;z-index:68;display:none;
+    flex-direction:column;gap:8px;color:#fff;font-size:12px;box-shadow:0 0 25px rgba(245,158,11,.35)
+  }
+  .f3x-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#fbbf24;border-bottom:1px solid #334155;padding-bottom:6px}
+  .f3x-row{display:flex;gap:5px;flex-wrap:wrap}
+  .f3x-btn{flex:1;min-width:52px;background:#1e293b;color:#fff;border:1px solid #64748b;padding:6px 4px;border-radius:5px;font-weight:bold;font-size:11px;cursor:pointer;text-align:center}
+  .f3x-btn:hover{border-color:#fbbf24}
+  .f3x-btn.active{background:#f59e0b;color:#000;border-color:#fff}
+  .f3x-axis{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#090d16;padding:4px 8px;border-radius:6px}
+  .f3x-step{width:34px;background:#334155;color:#fff;border:none;border-radius:4px;padding:4px;font-weight:900;cursor:pointer}
+  .f3x-step:hover{background:#f59e0b;color:#000}
+  .f3x-col{width:24px;height:24px;border-radius:4px;border:2px solid #fff;cursor:pointer}
+  <style>
   body{margin:0;overflow:hidden;background:#000;font-family:Arial,sans-serif;user-select:none}
   #vignette{position:absolute;inset:0;pointer-events:none;z-index:5;transition:box-shadow .3s}
   #blind-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.78);pointer-events:none;z-index:4;display:none}
@@ -310,6 +324,45 @@ window.onerror = function(msg, url, line, col) {
   </div>
   <button class="cmd-btn go" onclick="hostForceStart()">▶ PLAY LANGSUNG</button>
   <button class="cmd-btn stop" onclick="hostForceEndRound()">⏹ END ROUND LANGSUNG</button>
+  <button class="cmd-btn go" onclick="hostForceStart()">▶ PLAY LANGSUNG</button>
+  <button class="cmd-btn stop" onclick="hostForceEndRound()">⏹ END ROUND LANGSUNG</button>
+  <div id="f3x-ui">
+  <div class="f3x-head"><span>⬛ BUILDING TOOLS BY F3X</span><span style="cursor:pointer;color:#f87171;" onclick="closeF3X()">✕</span></div>
+  <div style="font-size:10px;color:#94a3b8;">Klik objek/karakter 3D untuk memilih • Drag layar untuk putar kamera</div>
+  <div class="f3x-row">
+    <button id="f3x-t-MOVE" class="f3x-btn active" onclick="setF3XTool('MOVE')">Move</button>
+    <button id="f3x-t-SCALE" class="f3x-btn" onclick="setF3XTool('SCALE')">Scale</button>
+    <button id="f3x-t-ROTATE" class="f3x-btn" onclick="setF3XTool('ROTATE')">Rotate</button>
+    <button id="f3x-t-COLOR" class="f3x-btn" onclick="setF3XTool('COLOR')">Cat</button>
+  </div>
+  <button id="f3x-part-mode" class="f3x-btn" onclick="toggleF3XPartMode()">Target: SELURUH MODEL</button>
+  <div id="f3x-sel-name" style="font-size:11px;color:#38bdf8;font-weight:bold;">Terpilih: Belum ada</div>
+  <div id="f3x-xyz-box" style="display:flex;flex-direction:column;gap:4px;">
+    <div class="f3x-axis"><span style="color:#f87171;font-weight:bold;">X</span><button class="f3x-step" onclick="applyF3XAxis('x',-1)">-</button><button class="f3x-step" onclick="applyF3XAxis('x',1)">+</button></div>
+    <div class="f3x-axis"><span style="color:#4ade80;font-weight:bold;">Y</span><button class="f3x-step" onclick="applyF3XAxis('y',-1)">-</button><button class="f3x-step" onclick="applyF3XAxis('y',1)">+</button></div>
+    <div class="f3x-axis"><span style="color:#60a5fa;font-weight:bold;">Z</span><button class="f3x-step" onclick="applyF3XAxis('z',-1)">-</button><button class="f3x-step" onclick="applyF3XAxis('z',1)">+</button></div>
+  </div>
+  <div id="f3x-color-box" class="f3x-row" style="display:none;justify-content:center;">
+    <div class="f3x-col" style="background:#ef4444" onclick="paintF3X(0xef4444)"></div>
+    <div class="f3x-col" style="background:#3b82f6" onclick="paintF3X(0x3b82f6)"></div>
+    <div class="f3x-col" style="background:#facc15" onclick="paintF3X(0xfacc15)"></div>
+    <div class="f3x-col" style="background:#22c55e" onclick="paintF3X(0x22c55e)"></div>
+    <div class="f3x-col" style="background:#a855f7" onclick="paintF3X(0xa855f7)"></div>
+    <div class="f3x-col" style="background:#ffffff" onclick="paintF3X(0xffffff)"></div>
+    <div class="f3x-col" style="background:#111111" onclick="paintF3X(0x111111)"></div>
+  </div>
+  <div style="font-size:11px;color:#fbbf24;font-weight:bold;border-top:1px solid #334155;padding-top:6px;">SPAWN BALOK & KARAKTER:</div>
+  <div class="f3x-row">
+    <button class="f3x-btn" onclick="spawnF3XItem('BLOCK')">+ Balok</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('noob')">+ Noob</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('007')">+ 007n7</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('shed')">+ Shed</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('c00lkidd')">+ c00l</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('1x')">+ 1x</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('noli')">+ Noli</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('spectre')">+ Spectre</button>
+  </div>
+  <button class="f3x-btn" style="background:#991b1b;border-color:#f87171;" onclick="deleteF3XSelected()">🗑 Hapus Terpilih</button>
 </div>
 
 <!-- FORSAKEN LOADOUT MODAL (KILLERS | SURVIVORS | EMOTES) -->
@@ -1136,7 +1189,19 @@ function addLobbyPumpkin(x, y, z) { const pk = new THREE.Mesh(new THREE.BoxGeome
 const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 10), woodDark); counter.position.set(28, 3.45, -4); lobbyGroup.add(counter); addLobbyBox(28, -4, 3, 10, 74.8, 70);
 const dispCola = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); dispCola.position.set(28, 5.2, -6); lobbyGroup.add(dispCola);
 const dispGear = createGearMesh(); dispGear.scale.set(0.65, 0.65, 0.65); dispGear.position.set(28, 5.2, -2); lobbyGroup.add(dispGear);
-
+// KOTAK TERSEMBUNYI: BUILDING TOOLS BY F3X DI BELAKANG KABIN
+const f3xTex = makeTexCanvas(128, 128, function(x){
+  x.fillStyle = "#0a0a0c"; x.fillRect(0, 0, 128, 128);
+  x.strokeStyle = "#334155"; x.lineWidth = 4; x.strokeRect(2, 2, 124, 124);
+  x.fillStyle = "#ffffff"; x.textAlign = "center";
+  x.font = "bold 16px sans-serif"; x.fillText("BUILDING", 64, 34);
+  x.font = "bold 20px sans-serif"; x.fillText("TOOLS", 64, 58);
+  x.font = "13px sans-serif"; x.fillText("by", 64, 76);
+  x.font = "bold 28px sans-serif"; x.fillText("F3X", 64, 106);
+});
+const f3xCube = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), new THREE.MeshStandardMaterial({ map: f3xTex, roughness: 0.4 }));
+f3xCube.position.set(0, 3.6, -44); f3xCube.castShadow = true; lobbyGroup.add(f3xCube);
+const f3xLight = new THREE.PointLight(0xf59e0b, 1.5, 14); f3xLight.position.set(0, 5.2, -44); lobbyGroup.add(f3xLight);
 const lobbyNPCs = [];
 function spawnLobbyNPC(id, charType, name, x, z, rotY, dialog, buildOpts) { const npc = createR6(charType); npc.position.set(x, LOBBY_FLOOR_Y + 1.2, z); npc.rotation.y = rotY; npc.npcId = id; npc.npcName = name; npc.npcDialog = dialog; npc.buildOpts = buildOpts; scene.add(npc); lobbyNPCs.push(npc); }
 spawnLobbyNPC("host", "spectre", "Spectre (Penguasa Alam)", -10, 28, 0.4, "Selamat datang di Forsaken Lobby... Masuklah ke dalam kabin 2 lantai untuk menonton TV atau naik ke balkon atas.", function(){
@@ -2440,7 +2505,97 @@ function tryClickObservantGenerator(clientX, clientY) {
   if (hits.length > 0 && hits[0].object.userData.genRef) { executeObservantTeleport(k, hits[0].object.userData.genRef); return true; }
   return false;
 }
+// SISTEM BUILDING TOOLS BY F3X
+let f3xActive = false, f3xTool = "MOVE", f3xPartMode = false;
+const f3xObjects = [], f3xRay = new THREE.Raycaster(), f3xMouse = new THREE.Vector2();
+let f3xSelected = null, f3xSelectedRoot = null, f3xBoxHelper = null;
 
+function getF3XCubeWorldPos() { return new THREE.Vector3(0, LOBBY_FLOOR_Y + 2.6, -44); }
+function openF3X() {
+  if (gameState !== "LOBBY") return;
+  f3xActive = true; document.exitPointerLock();
+  document.getElementById("f3x-ui").style.display = "flex";
+  showToast("Building Tools by F3X Aktif!", "#fbbf24");
+}
+function closeF3X() {
+  f3xActive = false;
+  document.getElementById("f3x-ui").style.display = "none";
+  if (f3xBoxHelper) { scene.remove(f3xBoxHelper); f3xBoxHelper = null; }
+}
+function setF3XTool(t) {
+  f3xTool = t;
+  ["MOVE", "SCALE", "ROTATE", "COLOR"].forEach(function(id){ document.getElementById("f3x-t-" + id).classList.toggle("active", id === t); });
+  document.getElementById("f3x-xyz-box").style.display = (t === "COLOR") ? "none" : "flex";
+  document.getElementById("f3x-color-box").style.display = (t === "COLOR") ? "flex" : "none";
+}
+function toggleF3XPartMode() {
+  f3xPartMode = !f3xPartMode;
+  document.getElementById("f3x-part-mode").innerText = f3xPartMode ? "Target: BAGIAN TUBUH (POSE)" : "Target: SELURUH MODEL";
+}
+function updateF3XSelectionVisual() {
+  if (f3xBoxHelper) { scene.remove(f3xBoxHelper); f3xBoxHelper = null; }
+  if (f3xSelected) {
+    f3xBoxHelper = new THREE.BoxHelper(f3xSelected, 0xf59e0b);
+    scene.add(f3xBoxHelper);
+    document.getElementById("f3x-sel-name").innerText = "Terpilih: " + (f3xSelected.f3xLabel || f3xSelected.name || "Bagian/Objek");
+  } else {
+    document.getElementById("f3x-sel-name").innerText = "Terpilih: Belum ada";
+  }
+}
+function spawnF3XItem(type) {
+  const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
+  const basePos = isFreecam ? freecamPos.clone() : playerNoob.position.clone();
+  const sx = basePos.x + fwd.x * 7, sz = basePos.z + fwd.z * 7;
+  let obj;
+  if (type === "BLOCK") {
+    obj = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 2.5), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    obj.position.set(sx, LOBBY_FLOOR_Y + 2.4, sz); obj.f3xLabel = "Balok";
+  } else {
+    obj = createR6(type);
+    obj.position.set(sx, LOBBY_FLOOR_Y + 1.2, sz);
+    obj.rotation.y = camYaw + Math.PI; obj.f3xLabel = "Karakter (" + type + ")";
+  }
+  obj.userData.f3xRoot = obj;
+  obj.traverse(function(c){ c.userData.f3xRoot = obj; });
+  scene.add(obj); f3xObjects.push(obj);
+  f3xSelected = obj; f3xSelectedRoot = obj; updateF3XSelectionVisual();
+}
+function applyF3XAxis(axis, dir) {
+  if (!f3xSelected) { showToast("Klik objek 3D dulu untuk dipilih!", "#f44"); return; }
+  if (f3xTool === "MOVE") f3xSelected.position[axis] += dir * 0.6;
+  else if (f3xTool === "SCALE") f3xSelected.scale[axis] = Math.max(0.2, f3xSelected.scale[axis] + dir * 0.2);
+  else if (f3xTool === "ROTATE") f3xSelected.rotation[axis] += dir * 0.26;
+  if (f3xBoxHelper) f3xBoxHelper.update();
+}
+function paintF3X(hex) {
+  if (!f3xSelected) { showToast("Klik objek 3D dulu!", "#f44"); return; }
+  if (f3xSelected.material) setPartCol(f3xSelected, hex);
+  else f3xSelected.traverse(function(c){ if (c.material) setPartCol(c, hex); });
+}
+function deleteF3XSelected() {
+  const tgt = f3xSelectedRoot || f3xSelected;
+  if (!tgt) return;
+  scene.remove(tgt);
+  const idx = f3xObjects.indexOf(tgt); if (idx > -1) f3xObjects.splice(idx, 1);
+  f3xSelected = null; f3xSelectedRoot = null; updateF3XSelectionVisual();
+}
+function trySelectF3XObject(clientX, clientY) {
+  if (!f3xActive || f3xObjects.length === 0) return false;
+  f3xMouse.set((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+  f3xRay.setFromCamera(f3xMouse, camera);
+  const hits = f3xRay.intersectObjects(f3xObjects, true);
+  if (hits.length > 0) {
+    let hitObj = hits[0].object;
+    const root = hitObj.userData.f3xRoot || hitObj;
+    if (f3xPartMode && root.parts) {
+      const partList = [root.parts.head, root.parts.torso, root.parts.lArm, root.parts.rArm, root.parts.lLeg, root.parts.rLeg];
+      while (hitObj && partList.indexOf(hitObj) === -1 && hitObj !== root) hitObj = hitObj.parent;
+      f3xSelected = (partList.indexOf(hitObj) !== -1) ? hitObj : root;
+    } else f3xSelected = root;
+    f3xSelectedRoot = root; updateF3XSelectionVisual(); return true;
+  }
+  return false;
+}
 // FREECAM (CTRL + C) + KAMERA 360 & SHIFTLOCK
 let camYaw = 0, camPitch = 0.2, isPointerLocked = false, isMouseDown = false, prevMouseX = 0, prevMouseY = 0;
 function enterFreecam() {
@@ -2458,7 +2613,8 @@ function exitFreecam() {
 function toggleFreecam() { if (isFreecam) exitFreecam(); else enterFreecam(); }
 
 document.body.addEventListener("click", function(e){
-  if (e.target.closest("#loadout-modal") || e.target.closest("#cmd-panel-modal") || e.target.closest("#npc-modal") || e.target.closest("#mode-modal") || e.target.closest("#lobby-side-btns") || e.target.closest("#freecam-bar") || e.target.id === "btn-shiftlock" || e.target.closest("#btn-shiftlock") || e.target.tagName === "BUTTON" || activeGen || activeNPC || gameState === "INTRO" || gameState === "OUTRO" || gameState === "LOADING" || gameState === "TITLE") return;
+  if (e.target.closest("#f3x-ui") || e.target.closest("#loadout-modal") || e.target.closest("#cmd-panel-modal") || e.target.closest("#npc-modal") || e.target.closest("#mode-modal") || e.target.closest("#lobby-side-btns") || e.target.closest("#freecam-bar") || e.target.id === "btn-shiftlock" || e.target.closest("#btn-shiftlock") || e.target.tagName === "BUTTON" || activeGen || activeNPC || gameState === "INTRO" || gameState === "OUTRO" || gameState === "LOADING" || gameState === "TITLE") return;
+  if (f3xActive) { trySelectF3XObject(e.clientX, e.clientY); return; }
   if (tryClickObservantGenerator(e.clientX, e.clientY)) return;
   if (playerRole === "KILLER" && activeKillers[0] && activeKillers[0].state === "OBSERVANT") return;
   document.body.requestPointerLock(); document.getElementById("start-hint").style.display = "none"; unlockAllAudio();
@@ -2733,7 +2889,7 @@ window.addEventListener("keydown", function(e){
     return;
   }
   keys[e.code] = true;
-  if (e.code === "Escape") { if (activeGen) closePuzzle(); if (activeNPC) closeNPCModal(); closeLoadout(); document.getElementById("cmd-panel-modal").style.display = "none"; return; }
+  if (e.code === "Escape") { if (activeGen) closePuzzle(); if (activeNPC) closeNPCModal(); if (f3xActive) closeF3X(); closeLoadout(); document.getElementById("cmd-panel-modal").style.display = "none"; return; }
   if (activeGen || activeNPC || gameState === "INTRO" || gameState === "OUTRO" || gameState === "LOADING" || gameState === "TITLE") return;
   if (document.getElementById("loadout-modal").style.display === "flex") return;
   if (e.code === "KeyM") document.exitPointerLock(); if (e.code === "ShiftLeft") isSprinting = true;
@@ -2741,7 +2897,10 @@ window.addEventListener("keydown", function(e){
   if (e.code === "KeyB") triggerEmote();
   if (e.code === "Space" && gameState === "LOBBY" && isGrounded) { playerVY = 0.42; isGrounded = false; }
   if (e.code === "KeyF") {
-    if (gameState === "LOBBY") { const npc = getNearestLobbyNPC(playerNoob.position); if (npc) openNPCModal(npc); }
+    if (gameState === "LOBBY") {
+      if (playerNoob.position.distanceTo(getF3XCubeWorldPos()) < 5.5) { if (f3xActive) closeF3X(); else openF3X(); }
+      else { const npc = getNearestLobbyNPC(playerNoob.position); if (npc) openNPCModal(npc); }
+    }
     else if (playerRole === "KILLER") useBasicAttack();
     else if (!isPlayerDead && gameState === "INGAME") { const g = getNearestIncompleteGen(playerNoob.position); if (g) openPuzzle(g); }
   }
@@ -3119,8 +3278,12 @@ function animate() {
       if (activeEmote) { emotePhase++; applyEmotePose(playerNoob, activeEmote, emotePhase); }
       else resetCharPose(playerNoob);
     }
+    f3xCube.rotation.y += 0.015;
+    const nearF3X = (playerNoob.position.distanceTo(getF3XCubeWorldPos()) < 5.5);
     const nearNPC = getNearestLobbyNPC(playerNoob.position), pe = document.getElementById("interact-prompt");
-    if (nearNPC && !activeNPC && !isFreecam) { pe.innerText = "Tekan [F] Bicara dengan " + nearNPC.npcName; pe.style.display = "block"; } else pe.style.display = "none";
+    if (nearF3X && !f3xActive && !isFreecam) { pe.innerText = "Tekan [F] Buka Building Tools by F3X!"; pe.style.display = "block"; }
+    else if (nearNPC && !activeNPC && !isFreecam) { pe.innerText = "Tekan [F] Bicara dengan " + nearNPC.npcName; pe.style.display = "block"; }
+    else pe.style.display = "none";
     if (isFreecam) {
       camera.position.copy(freecamPos);
       camera.lookAt(freecamPos.x - Math.sin(freecamYaw) * Math.cos(freecamPitch) * 10, freecamPos.y + Math.sin(freecamPitch) * 10, freecamPos.z - Math.cos(freecamYaw) * Math.cos(freecamPitch) * 10);
