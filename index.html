@@ -2544,7 +2544,20 @@ function cycleSpectate() {
   }
 }
 function pickNewPatrol(ai) { ai.patrolTarget.set((Math.random() - 0.5) * 150, 0, (Math.random() - 0.5) * 150); }
-
+function applyPlayerAppearance() {
+  if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
+  const i0 = survivorChar === "007n7", isS = survivorChar === "SHEDLETSKY";
+  playerNoob.is007 = i0; playerNoob.isShed = isS;
+  if (playerNoob.parts) {
+    if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = i0;
+    if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
+    if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
+    const lc = i0 ? 0xf8d9b0 : 0xf5cd30, lg = i0 ? 0x1b2a4a : (isS ? 0x1b5eb8 : 0x4b974b), tc = i0 ? 0x2856a3 : (isS ? 0xffffff : 0x0d69ac);
+    setPartCol(playerNoob.parts.torso, tc); setPartCol(playerNoob.parts.head, lc);
+    setPartCol(playerNoob.parts.lArm, isS ? 0xffffff : lc); setPartCol(playerNoob.parts.rArm, isS ? 0xffffff : lc);
+    setPartCol(playerNoob.parts.lLeg, lg); setPartCol(playerNoob.parts.rLeg, lg);
+  }
+}
 function startNewRound(netCfg) {
   clearRoundTimers(); closeNPCModal(); closeLoadout(); clearObservantVisuals(); stopEmote(playerNoob); exitFreecam();
   document.getElementById("cmd-panel-modal").style.display = "none";
