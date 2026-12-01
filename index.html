@@ -3,6 +3,7 @@
 <head>
 <script>
 window.onerror = function(msg, url, line, col) {
+  if (line === 0 && msg === "Script error.") return;
   setTimeout(function() {
     var d = document.createElement("div");
     d.style.cssText = "position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;padding:14px;z-index:99999;font-size:14px;font-family:monospace;";
@@ -510,8 +511,8 @@ window.onerror = function(msg, url, line, col) {
   <div id="btn-s4" class="brush-circle" onclick="useSkill4()"><div id="cd-t" class="cd-dark"></div><div style="font-size:16px;font-weight:bold;">T</div><div id="label-s4" class="skill-name">Rejuvenate [T] (0)</div></div>
   <div id="btn-sprint" class="brush-circle" onclick="useBasicAttack()"><div id="cd-m1" class="cd-dark"></div><div id="icon-sprint" style="font-size:15px;font-weight:bold;">SHIFT</div><div id="label-sprint" class="skill-name" style="bottom:4px;font-size:9px;">SPRINT</div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>const LOBBY_FLOOR_Y = 71;
 let roundCount = 1, doubleTroubleEnabled = false, isDoubleTrouble = false;
 let playerRole = "SURVIVOR", survivorChar = "NOOB", killerType = "c00lkidd";
@@ -1685,7 +1686,8 @@ function runLoadingSimulation() {
     } else { pEl.innerText = progress + "%"; if (progress > 40 && progress < 75) sEl.innerText = "Loading map & entities..."; else if (progress >= 75) sEl.innerText = "Finalizing shaders & audio..."; }
   }, 45);
 }
-window.addEventListener("DOMContentLoaded", runLoadingSimulation);
+if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", runLoadingSimulation);
+else runLoadingSimulation();
 function onTitleScreenClick() { if (gameState !== "TITLE") return; unlockAllAudio(); startLobbyAudio(); document.getElementById("title-screen").style.display = "none"; document.getElementById("mode-modal").style.display = "flex"; }
 
 // =======================================================
