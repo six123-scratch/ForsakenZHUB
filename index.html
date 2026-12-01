@@ -3035,28 +3035,60 @@ window.addEventListener("mousemove", function(e){
   }
 });
 
-function updateSkillButtonsForRole() {
-  const s1 = document.getElementById("label-s1"), s2 = document.getElementById("label-s2"), s3 = document.getElementById("label-s3"), s4 = document.getElementById("btn-s4"), b3 = document.getElementById("btn-s3"), is = document.getElementById("icon-sprint"), ls = document.getElementById("label-sprint"), hpRow = document.getElementById("hp-row"), port = document.getElementById("hud-portrait");
-  s4.style.display = (playerRole === "KILLER" && killerType === "1x1x1x1") ? "flex" : "none"; b3.style.display = "flex";
-  if (playerRole === "KILLER" && killerType === "Noli") {
-    hpRow.style.display = "none"; port.innerText = "NOLI"; port.style.background = "#3b0764"; port.style.borderColor = "#c084fc";
-    s1.innerText = "Void Rush [Tahan Q]"; s2.innerText = "Nova [E]"; s3.innerText = "Observant [R]"; is.innerText = "M1 / F"; ls.innerText = "STAB (25)";
-  } else if (playerRole === "KILLER" && killerType === "1x1x1x1") {
-    hpRow.style.display = "none"; port.innerText = "1x1x1x1"; port.style.background = "#064e3b"; port.style.borderColor = "#22c55e";
-    s1.innerText = "Mass Inf [Q]"; s2.innerText = "Entangle [E]"; s3.innerText = "Unstable [R]"; is.innerText = "M1 / F"; ls.innerText = "SLASH (20)";
-  } else if (playerRole === "KILLER") {
-    hpRow.style.display = "none"; port.innerText = "c00lkidd"; port.style.background = "#7f1d1d"; port.style.borderColor = "#ef4444";
-    s1.innerText = "Override [Q]"; s2.innerText = "Corrupt [E]"; s3.innerText = "Pizza [R]"; is.innerText = "M1 / F"; ls.innerText = "TAG (26.5)";
-  } else if (survivorChar === "007n7") {
-    hpRow.style.display = "flex"; port.innerText = "007n7"; port.style.background = "#0f766e"; port.style.borderColor = "#5eead4";
-    s1.innerText = "Clone [Q]"; s2.innerText = "c00lgui [E]"; s3.innerText = "Inject: " + injectModes[injectIdx]; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
-  } else if (survivorChar === "SHEDLETSKY") {
-    hpRow.style.display = "flex"; port.innerText = "SHED"; port.style.background = "#ca8a04"; port.style.borderColor = "#fde047";
-    s1.innerText = "Slash [Q]"; s2.innerText = "Chicken [E] (" + chickenUses + ")"; b3.style.display = "none"; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
-    else if (survivorChar === "GUEST1337") { hpRow.style.display = "flex"; port.innerText = "G1337"; port.style.background = "#1e3a8a"; port.style.borderColor = "#93c5fd"; s1.innerText = "Block [Q]"; s2.innerText = "Charge [E]"; s3.innerText = guestParryReady ? "PARRY! [R]" : "Punch [R]"; is.innerText = "SHIFT"; ls.innerText = "SPRINT"; }
-  } else {
-    hpRow.style.display = "flex"; port.innerText = "NOOB"; port.style.background = "#1d4ed8"; port.style.borderColor = "#facc15";
-    s1.innerText = "Ghostburger [Q]"; s2.innerText = "Slateskin [E]"; s3.innerText = "Bloxy Cola [R]"; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
+function applyPlayerAppearance() {
+  if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
+  const isParty = (survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY");
+  const is007 = (survivorChar === "007n7"), isS = (survivorChar === "SHEDLETSKY");
+  const isGuest = (survivorChar === "GUEST1337");
+  playerNoob.is007 = is007; playerNoob.isShed = isS; playerNoob.isG1337 = isGuest;
+
+  if (playerNoob.parts) {
+    if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
+    if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
+    if (playerNoob.parts.partyHair) playerNoob.parts.partyHair.visible = isParty;
+    if (playerNoob.parts.guestHair) playerNoob.parts.guestHair.visible = isGuest;
+
+    if (isGuest) {
+      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
+      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
+      if (!guestTexCache) guestTexCache = createGuest1337Textures();
+      const g = guestTexCache;
+      const camoM = new THREE.MeshStandardMaterial({ map: g.armTex });
+      playerNoob.parts.torso.material = [camoM, camoM, camoM, camoM, new THREE.MeshStandardMaterial({ map: g.torsoBackTex }), new THREE.MeshStandardMaterial({ map: g.torsoFrontTex })];
+      const skM = new THREE.MeshStandardMaterial({ color: 0xc7def5 });
+      playerNoob.parts.head.material = [skM, skM, skM, skM, skM, new THREE.MeshStandardMaterial({ map: g.faceTex })];
+      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ map: g.armTex });
+      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: g.armTex });
+      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: g.legTex });
+      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: g.legTex });
+    } else if (is007) {
+      applySkinTo007Mesh(playerNoob, survivorSkins["007n7"] || "DEFAULT");
+    } else if (isParty) {
+      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
+      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
+      if (!partyNoobTexCache) partyNoobTexCache = createPartyNoobTextures();
+      const p = partyNoobTexCache;
+      playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
+      const skinM = new THREE.MeshStandardMaterial({ color: 0xd9e638 });
+      playerNoob.parts.head.material = [skinM, skinM, skinM, skinM, skinM, new THREE.MeshStandardMaterial({ map: p.faceTex })];
+      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
+      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
+      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: p.lLegTex, roughness: 0.85 });
+      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: p.rLegTex, roughness: 0.85 });
+    } else {
+      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
+      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
+      const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
+      playerNoob.parts.torso.material = isS
+        ? [new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ map: createShedSFOTHBack() }), new THREE.MeshStandardMaterial({ map: createShedShirt() })]
+        : new THREE.MeshStandardMaterial({ color: sk.torso });
+      const skM = new THREE.MeshStandardMaterial({ color: sk.skin });
+      playerNoob.parts.head.material = [skM, skM, skM, skM, skM, new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", isS ? "shed" : "norm") })];
+      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ color: sk.arm });
+      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ color: sk.arm });
+      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ color: sk.legs });
+      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ color: sk.legs });
+    }
   }
 }
 function updateUIState() {
