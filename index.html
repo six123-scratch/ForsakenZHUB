@@ -263,10 +263,14 @@ window.onerror = function(msg, url, line, col) {
 <div id="status-effects"></div>
 <div id="interact-prompt">Tekan [F] Berinteraksi</div>
 
-<div id="loading-center">
+<div id="loading-screen">
+  <div id="loading-top">Money: 11719</div>
+  <div id="loading-center">
     <img id="loading-sketch-img" src="loading_sketch.png" style="max-width:95%;max-height:100%;object-fit:contain;filter:contrast(140%) brightness(115%);" onerror="this.style.display='none'; document.getElementById('sketch-canvas').style.display='block';">
     <canvas id="sketch-canvas" width="600" height="340" style="display:none;"></canvas>
   </div>
+  <div id="loading-bottom"><div id="loading-status">Beginning to download all assets...</div><div id="loading-percent">0%</div></div>
+</div>
 
 <div id="title-screen" onclick="onTitleScreenClick()">
   <div id="title-logo-box"><div id="title-logo">FORSAKEN</div><div id="title-sub">Z</div></div>
