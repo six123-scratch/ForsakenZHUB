@@ -339,7 +339,7 @@ window.onerror = function(msg, url, line, col) {
 
 <div id="f3x-ui">
   <div class="f3x-head"><span>⬛ BUILDING TOOLS BY F3X</span><span style="cursor:pointer;color:#f87171;" onclick="closeF3X()">✕</span></div>
-  <div style="font-size:10px;color:#94a3b8;">Klik objek/karakter 3D untuk memilih • Drag layar untuk putar kamera</div>
+  <div style="font-size:10px;color:#94a3b8;">Pilih bagian tubuh di bawah untuk digerakkan / di-pose</div>
   <div class="f3x-row">
     <button id="f3x-t-MOVE" class="f3x-btn active" onclick="setF3XTool('MOVE')">Move</button>
     <button id="f3x-t-SCALE" class="f3x-btn" onclick="setF3XTool('SCALE')">Scale</button>
@@ -347,6 +347,16 @@ window.onerror = function(msg, url, line, col) {
     <button id="f3x-t-COLOR" class="f3x-btn" onclick="setF3XTool('COLOR')">Cat</button>
   </div>
   <button id="f3x-part-mode" class="f3x-btn" onclick="toggleF3XPartMode()">Target: SELURUH MODEL</button>
+  <!-- TOMBOL PILIH ANGGOTA TUBUH (BADAN, TANGAN, KAKI, KEPALA) -->
+  <div id="f3x-limb-btns" class="f3x-row" style="display:none;background:#090d16;padding:4px;border-radius:6px;">
+    <button class="f3x-btn" onclick="selectF3XPart('ROOT')">Semua</button>
+    <button class="f3x-btn" onclick="selectF3XPart('head')">Kepala</button>
+    <button class="f3x-btn" onclick="selectF3XPart('torso')">Badan</button>
+    <button class="f3x-btn" onclick="selectF3XPart('lArm')">T.Kiri</button>
+    <button class="f3x-btn" onclick="selectF3XPart('rArm')">T.Kanan</button>
+    <button class="f3x-btn" onclick="selectF3XPart('lLeg')">K.Kiri</button>
+    <button class="f3x-btn" onclick="selectF3XPart('rLeg')">K.Kanan</button>
+  </div>
   <div id="f3x-sel-name" style="font-size:11px;color:#38bdf8;font-weight:bold;">Terpilih: Belum ada</div>
   <div id="f3x-xyz-box" style="display:flex;flex-direction:column;gap:4px;">
     <div class="f3x-axis"><span style="color:#f87171;font-weight:bold;">X</span><button class="f3x-step" onclick="applyF3XAxis('x',-1)">-</button><button class="f3x-step" onclick="applyF3XAxis('x',1)">+</button></div>
@@ -368,6 +378,7 @@ window.onerror = function(msg, url, line, col) {
     <button class="f3x-btn" onclick="spawnF3XItem('noob')">+ Noob</button>
     <button class="f3x-btn" onclick="spawnF3XItem('007')">+ 007n7</button>
     <button class="f3x-btn" onclick="spawnF3XItem('shed')">+ Shed</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('guest1337')">+ G1337</button>
     <button class="f3x-btn" onclick="spawnF3XItem('c00lkidd')">+ c00l</button>
     <button class="f3x-btn" onclick="spawnF3XItem('1x')">+ 1x</button>
     <button class="f3x-btn" onclick="spawnF3XItem('noli')">+ Noli</button>
@@ -1753,8 +1764,11 @@ function runLoadingSimulation() {
     } else { pEl.innerText = progress + "%"; if (progress > 40 && progress < 75) sEl.innerText = "Loading map & entities..."; else if (progress >= 75) sEl.innerText = "Finalizing shaders & audio..."; }
   }, 45);
 }
-if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", runLoadingSimulation);
-else runLoadingSimulation();
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", runLoadingSimulation);
+} else {
+  runLoadingSimulation();
+}
 function onTitleScreenClick() { if (gameState !== "TITLE") return; unlockAllAudio(); startLobbyAudio(); document.getElementById("title-screen").style.display = "none"; document.getElementById("mode-modal").style.display = "flex"; }
 
 // =======================================================
@@ -1789,7 +1803,7 @@ function getSurvivorSkinColors(survName, skinId) {
 function makeIconHTML(imgSrc, fallbackText) {
   if (!imgSrc) return '<span>' + fallbackText + '</span>';
   return '<img src="' + imgSrc + '" alt="' + fallbackText + '" style="width:100%;height:100%;object-fit:contain;display:block;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
-         '<span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;">' + fallbackText + '</span>';
+         '<span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-weight:900;">' + fallbackText + '</span>';
 }
 
 const ldCatalog = {
@@ -2839,13 +2853,63 @@ function toggleF3XPartMode() {
 }
 function updateF3XSelectionVisual() {
   if (f3xBoxHelper) { scene.remove(f3xBoxHelper); f3xBoxHelper = null; }
+  const limbBar = document.getElementById("f3x-limb-btns");
   if (f3xSelected) {
     f3xBoxHelper = new THREE.BoxHelper(f3xSelected, 0xf59e0b);
     scene.add(f3xBoxHelper);
     document.getElementById("f3x-sel-name").innerText = "Terpilih: " + (f3xSelected.f3xLabel || f3xSelected.name || "Bagian/Objek");
+    if (limbBar) limbBar.style.display = (f3xSelectedRoot && f3xSelectedRoot.parts) ? "flex" : "none";
   } else {
     document.getElementById("f3x-sel-name").innerText = "Terpilih: Belum ada";
+    if (limbBar) limbBar.style.display = "none";
   }
+}
+function selectF3XPart(partKey) {
+  if (!f3xSelectedRoot) return;
+  if (partKey === "ROOT" || !f3xSelectedRoot.parts) {
+    f3xSelected = f3xSelectedRoot;
+  } else if (f3xSelectedRoot.parts[partKey]) {
+    f3xSelected = f3xSelectedRoot.parts[partKey];
+  }
+  updateF3XSelectionVisual();
+}
+function spawnF3XItem(type) {
+  const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
+  const basePos = isFreecam ? freecamPos.clone() : playerNoob.position.clone();
+  const sx = basePos.x + fwd.x * 7, sz = basePos.z + fwd.z * 7;
+  let obj;
+  if (type === "BLOCK") {
+    obj = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 2.5), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    obj.position.set(sx, LOBBY_FLOOR_Y + 2.4, sz); obj.f3xLabel = "Balok";
+  } else {
+    obj = createR6(type);
+    obj.position.set(sx, LOBBY_FLOOR_Y + 1.2, sz);
+    obj.rotation.y = camYaw + Math.PI;
+    obj.f3xLabel = "Karakter (" + (type === "guest1337" ? "Guest 1337" : type) + ")";
+  }
+  obj.userData.f3xRoot = obj;
+  obj.traverse(function(c){ c.userData.f3xRoot = obj; });
+  scene.add(obj); f3xObjects.push(obj);
+  f3xSelected = obj; f3xSelectedRoot = obj; updateF3XSelectionVisual();
+}
+function applyF3XAxis(axis, dir) {
+  if (!f3xSelected) { showToast("Pilih objek / bagian tubuh dulu!", "#f44"); return; }
+  if (f3xTool === "MOVE") f3xSelected.position[axis] += dir * 0.6;
+  else if (f3xTool === "SCALE") f3xSelected.scale[axis] = Math.max(0.1, f3xSelected.scale[axis] + dir * 0.2);
+  else if (f3xTool === "ROTATE") f3xSelected.rotation[axis] += dir * 0.26;
+  if (f3xBoxHelper) f3xBoxHelper.update();
+}
+function paintF3X(hex) {
+  if (!f3xSelected) { showToast("Pilih objek / bagian tubuh dulu!", "#f44"); return; }
+  if (f3xSelected.material) setPartCol(f3xSelected, hex);
+  else f3xSelected.traverse(function(c){ if (c.material) setPartCol(c, hex); });
+}
+function deleteF3XSelected() {
+  const tgt = f3xSelectedRoot || f3xSelected;
+  if (!tgt) return;
+  scene.remove(tgt);
+  const idx = f3xObjects.indexOf(tgt); if (idx > -1) f3xObjects.splice(idx, 1);
+  f3xSelected = null; f3xSelectedRoot = null; updateF3XSelectionVisual();
 }
 function spawnF3XItem(type) {
   const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
