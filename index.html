@@ -1798,6 +1798,7 @@ function onTitleScreenClick() {
 // =======================================================
 let currentLdTab = "Survivors", selectedLdId = "NOOB";
 const survivorSkins = { NOOB: "DEFAULT", "007n7": "DEFAULT", SHEDLETSKY: "DEFAULT", GUEST1337: "DEFAULT" };
+const survivorSkinPalette = {
   NOOB: {
     DEFAULT: { name: "Default", torso: 0x0d69ac, skin: 0xf5cd30, arm: 0xf5cd30, legs: 0x4b974b },
     PARTY:   { name: "Party Noob", torso: 0xec4899, skin: 0xf5cd30, arm: 0xf5cd30, legs: 0x7c3aed },
@@ -1805,17 +1806,17 @@ const survivorSkins = { NOOB: "DEFAULT", "007n7": "DEFAULT", SHEDLETSKY: "DEFAUL
   },
   "007n7": {
     DEFAULT: { name: "Default", torso: 0x2856a3, skin: 0xf8d9b0, arm: 0xf8d9b0, legs: 0x1b2a4a },
-    COOLDAD: { name: "c00l Dad", torso: 0xdc2626, skin: 0xf8d9b0, arm: 0xffffff, legs: 0x1e3a8a, isCoolDad: true },
+    COOLDAD: { name: "c00l Dad", torso: 0xdc2626, skin: 0xf8d9b0, arm: 0xffffff, legs: 0x1e3a8a },
     MATRIX:  { name: "Matrix 007", torso: 0x064e3b, skin: 0xd1fae5, arm: 0x065f46, legs: 0x022c22 }
   },
   SHEDLETSKY: {
     DEFAULT: { name: "Default", torso: 0xffffff, skin: 0xf5cd30, arm: 0xffffff, legs: 0x1b5eb8 },
     TELAMON: { name: "Telamon", torso: 0x1e293b, skin: 0xf5cd30, arm: 0x1e293b, legs: 0x0f172a },
     GOLDEN:  { name: "Golden John", torso: 0xfacc15, skin: 0xfde047, arm: 0xfacc15, legs: 0xca8a04 }
-    GUEST1337: {
-  DEFAULT: { name: "USM Marine", torso: 0x94a3b8, skin: 0xc7def5, arm: 0x475569, legs: 0x334155 },
-  STEALTH: { name: "Night Ops", torso: 0x18181b, skin: 0xc7def5, arm: 0x27272a, legs: 0x09090b }
-}
+  },
+  GUEST1337: {
+    DEFAULT: { name: "USM Marine", torso: 0x94a3b8, skin: 0xc7def5, arm: 0x475569, legs: 0x334155 },
+    STEALTH: { name: "Night Ops", torso: 0x18181b, skin: 0xc7def5, arm: 0x27272a, legs: 0x09090b }
   }
 };
 function getSurvivorSkinColors(survName, skinId) {
