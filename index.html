@@ -263,11 +263,10 @@ window.onerror = function(msg, url, line, col) {
 <div id="status-effects"></div>
 <div id="interact-prompt">Tekan [F] Berinteraksi</div>
 
-<div id="loading-screen">
-  <div id="loading-top">Money: 11719</div>
-  <div id="loading-center"><canvas id="sketch-canvas" width="600" height="340"></canvas></div>
-  <div id="loading-bottom"><div id="loading-status">Beginning to download all assets...</div><div id="loading-percent">0%</div></div>
-</div>
+<div id="loading-center">
+    <img id="loading-sketch-img" src="loading_sketch.png" style="max-width:95%;max-height:100%;object-fit:contain;filter:contrast(140%) brightness(115%);" onerror="this.style.display='none'; document.getElementById('sketch-canvas').style.display='block';">
+    <canvas id="sketch-canvas" width="600" height="340" style="display:none;"></canvas>
+  </div>
 
 <div id="title-screen" onclick="onTitleScreenClick()">
   <div id="title-logo-box"><div id="title-logo">FORSAKEN</div><div id="title-sub">Z</div></div>
@@ -1074,39 +1073,48 @@ function createPartyNoobTextures() {
 
 function createPartyNoobHairModel() {
   const h = new THREE.Group();
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0xd9e638, roughness: 0.55 });
-  const darkHairMat = new THREE.MeshStandardMaterial({ color: 0x9fa820, roughness: 0.65 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0xe2e838, roughness: 0.6 });
+  const darkHair = new THREE.MeshStandardMaterial({ color: 0xc4cc26, roughness: 0.65 });
   const purpleMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.45 });
   const greenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45 });
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), darkHairMat);
-  base.position.set(0.05, 0.4, 0); base.rotation.z = -0.12;
+  // Tutup kepala pas (tidak kebesaran)
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.34, 1.34), darkHair);
+  cap.position.set(0, 0.56, 0); h.add(cap);
 
-  const emoBangs = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.82, 0.58), hairMat);
-  emoBangs.position.set(-0.15, 0.32, -0.68); emoBangs.rotation.z = -0.28; emoBangs.rotation.y = -0.15;
+  // Sepasang telinga kucing/tanduk kecil di atas kepala
+  [-0.36, 0.36].forEach(function(ex, ei){
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 4), hairMat);
+    ear.position.set(ex, 0.92, 0.04); ear.rotation.z = ei === 0 ? 0.22 : -0.22; h.add(ear);
+  });
 
-  const mainSpike = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.9, 5), hairMat);
-  mainSpike.position.set(0.18, 1.45, -0.1); mainSpike.rotation.x = -0.22; mainSpike.rotation.z = 0.22;
+  // Poni runcing berlapis di dahi (mengarah ke bawah)
+  [[-0.42, 0.34, -0.66, 0.25], [-0.14, 0.38, -0.68, 0.08], [0.16, 0.36, -0.67, -0.14], [0.44, 0.32, -0.65, -0.28]].forEach(function(b){
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), hairMat);
+    sp.position.set(b[0], b[1], b[2]); sp.rotation.x = Math.PI - 0.18; sp.rotation.z = b[3]; h.add(sp);
+  });
 
-  const sideSpikeL = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 4), hairMat);
-  sideSpikeL.position.set(-0.95, 0.85, 0.05); sideSpikeL.rotation.z = 0.55;
+  // Rambut samping & belakang mengembang runcing ke luar
+  for (let i = 0; i < 6; i++) {
+    const bx = -0.5 + (i % 3) * 0.5, by = i < 3 ? 0.28 : -0.12;
+    const bSp = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 4), i < 3 ? hairMat : darkHair);
+    bSp.position.set(bx, by, 0.68); bSp.rotation.x = 2.45; bSp.rotation.z = (i % 3 - 1) * -0.28; h.add(bSp);
+  }
+  [-0.7, 0.7].forEach(function(sx, si){
+    [0.26, -0.08].forEach(function(sy, ri){
+      const sSp = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.65, 4), hairMat);
+      sSp.position.set(sx, sy, 0.05 + ri * 0.2); sSp.rotation.z = si === 0 ? 2.45 : -2.45; h.add(sSp);
+    });
+  });
 
-  const sideSpikeR = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 4), hairMat);
-  sideSpikeR.position.set(0.95, 0.85, 0.05); sideSpikeR.rotation.z = -0.55;
+  // 2 Untaian rambut tipis neon (kiri layar = ungu, kanan layar = hijau)
+  const lockL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.72, 4), purpleMat);
+  lockL.position.set(0.52, -0.02, -0.66); lockL.rotation.x = Math.PI - 0.12; lockL.rotation.z = -0.18;
+  const lockR = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.72, 4), greenMat);
+  lockR.position.set(-0.52, -0.02, -0.66); lockR.rotation.x = Math.PI - 0.12; lockR.rotation.z = 0.18;
+  h.add(lockL, lockR);
 
-  const backSpikes = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.8, 1.1), hairMat);
-  backSpikes.position.set(0, 0.5, 0.62); backSpikes.rotation.x = 0.32;
-
-  const lockLeft = new THREE.Group();
-  lockLeft.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.25, 0.3), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), purpleMat));
-  lockLeft.children[1].position.y = -0.85; lockLeft.position.set(-0.78, -0.15, -0.58); lockLeft.rotation.z = 0.32;
-
-  const lockRight = new THREE.Group();
-  lockRight.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.25, 0.3), hairMat), new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), greenMat));
-  lockRight.children[1].position.y = -0.85; lockRight.position.set(0.78, -0.15, -0.58); lockRight.rotation.z = -0.32;
-
-  h.add(base, emoBangs, mainSpike, sideSpikeL, sideSpikeR, backSpikes, lockLeft, lockRight);
-  h.position.set(0, 0.72, 0.05); h.rotation.x = -0.12; h.visible = false;
+  h.position.set(0, 0, 0); h.visible = false;
   return h;
 }
 function setPartCol(p, hex) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m, i){ if (i < 5) m.color.setHex(hex); }); else p.material.color.setHex(hex); }
@@ -1193,20 +1201,18 @@ if (isOp) {
  const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
   mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
 
- let coolDadHat = null;
+let coolDadHat = null;
   if (is007) {
-    const hat = new THREE.Group(), b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mt = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })), lt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x44aa22 })), b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.7, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xd99b43 })), mh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xffd200 }));
-    mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
-
     coolDadHat = new THREE.Group();
-    const hatBottom = hat.clone(); hatBottom.position.set(0, 0.65, 0); hatBottom.scale.set(0.95, 0.95, 0.95);
-    const hatTop = hat.clone(); hatTop.position.set(0, 1.25, 0); hatTop.scale.set(0.85, 0.85, 0.85);
-    const miniMinion = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshStandardMaterial({ color: 0xd40000 }));
-    miniMinion.position.set(0, 1.95, 0);
-    const minionFace = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.1), new THREE.MeshBasicMaterial({ color: 0xf5cd30 }));
-    minionFace.position.set(0, 1.95, -0.2);
-    coolDadHat.add(hatBottom, hatTop, miniMinion, minionFace);
-    coolDadHat.position.set(0, 0.12, 0); coolDadHat.visible = false;
+    const bunBot = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.24, 14), new THREE.MeshStandardMaterial({ color: 0xd99b43 })); bunBot.position.y = 0.12;
+    const patty = new THREE.Mesh(new THREE.CylinderGeometry(0.73, 0.73, 0.18, 14), new THREE.MeshStandardMaterial({ color: 0x5c2c16 })); patty.position.y = 0.33;
+    const letc = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.09, 14), new THREE.MeshStandardMaterial({ color: 0x44aa22 })); letc.position.y = 0.46;
+    const bunTopL = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.7, 0.34, 14, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xd99b43 })); bunTopL.position.y = 0.67;
+    const bunTopR = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.7, 0.34, 14, 1, false, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); bunTopR.position.y = 0.67;
+    const miniHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", "norm") })); miniHead.position.y = 1.05;
+    const miniRedHalf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.43, 0.43), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); miniRedHalf.position.set(-0.11, 1.05, 0);
+    coolDadHat.add(bunBot, patty, letc, bunTopL, bunTopR, miniHead, miniRedHalf);
+    coolDadHat.position.set(0, 0.64, 0); coolDadHat.visible = false;
     head.add(coolDadHat);
   }
   mt.position.y = 0.22; lt.position.y = 0.36; b2.position.y = 0.58; mh.position.y = 0.95; hat.add(b1, mt, lt, b2, mh); hat.position.set(0, 0.7, 0); hat.visible = is007; head.add(hat);
@@ -2925,7 +2931,7 @@ function applyPlayerAppearance() {
       playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
       playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: p.lLegTex, roughness: 0.85 });
       playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: p.rLegTex, roughness: 0.85 });
-   } else if (isCoolDad) {
+    } else if (isCoolDad) {
       if (!coolDadTexCache) coolDadTexCache = createCoolDadTextures();
       const p = coolDadTexCache;
       playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
@@ -2935,7 +2941,6 @@ function applyPlayerAppearance() {
       setPartCol(playerNoob.parts.rArm, 0xdc2626);
       setPartCol(playerNoob.parts.lLeg, 0x1e3a8a);
       setPartCol(playerNoob.parts.rLeg, 0xdc2626);
-    }
     } else {
       const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
       setPartCol(playerNoob.parts.torso, sk.torso); setPartCol(playerNoob.parts.head, sk.skin);
@@ -2943,21 +2948,27 @@ function applyPlayerAppearance() {
       setPartCol(playerNoob.parts.lLeg, sk.legs); setPartCol(playerNoob.parts.rLeg, sk.legs);
       playerNoob.parts.head.material[5] = new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", "norm") });
     }
-
+  }
+}
 let coolDadTexCache = null;
 function createCoolDadTextures() {
   function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
   const faceTex = mk(128, 128, function(x){
-    x.fillStyle = "#f8d9b0"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#f8fafc"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#dc2626"; x.fillRect(0, 0, 64, 128);
     x.fillStyle = "#000";
-    x.beginPath(); x.arc(42, 48, 5, 0, 7); x.arc(86, 48, 5, 0, 7); x.fill();
-    x.lineWidth = 4; x.beginPath(); x.moveTo(56, 78); x.lineTo(72, 78); x.stroke();
+    x.beginPath(); x.ellipse(46, 48, 4, 9, 0, 0, 7); x.ellipse(82, 48, 4, 9, 0, 0, 7); x.fill();
+    x.lineWidth = 4; x.beginPath(); x.arc(64, 96, 20, 1.2 * Math.PI, 1.8 * Math.PI); x.stroke();
   });
   const torsoTex = mk(128, 128, function(x){
-    x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, 128, 128);
-    x.fillStyle = "#dc2626"; x.fillRect(0, 0, 64, 128);
-    x.fillStyle = "#000"; x.font = "bold 15px sans-serif"; x.textAlign = "center";
-    x.fillText("Join Team", 42, 50); x.fillText("C00lkidd", 42, 72); x.fillText("Today!", 42, 94);
+    x.fillStyle = "#0ea5e9"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#dc2626"; x.fillRect(0, 0, 66, 128);
+    for (let y = 0; y < 128; y += 10) {
+      x.fillStyle = (y % 20 === 0) ? "#dc2626" : "#0ea5e9";
+      x.beginPath(); x.moveTo(64, y); x.lineTo(64 + ((y % 20 === 0) ? 14 : -14), y + 5); x.lineTo(64, y + 10); x.fill();
+    }
+    x.fillStyle = "#09090b"; x.font = "bold 15px sans-serif"; x.textAlign = "center";
+    x.fillText("Join Team", 46, 46); x.fillText("C00lkidd", 46, 68); x.fillText("Today!", 46, 90);
   });
   return { faceTex: faceTex, torsoTex: torsoTex };
 }
@@ -3730,7 +3741,7 @@ function animate() {
     }
   }
   renderer.render(scene, camera);
-}
+} 
   
 animate();
 updateUIState();
