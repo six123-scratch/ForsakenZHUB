@@ -1755,20 +1755,36 @@ function drawLoadingSketch() {
   ctx.strokeRect(-50, 48, 100, 80); ctx.restore();
 }
 function runLoadingSimulation() {
-  drawLoadingSketch(); let progress = 0; const pEl = document.getElementById("loading-percent"), sEl = document.getElementById("loading-status");
+  drawLoadingSketch();
+  let progress = 0;
+  const pEl = document.getElementById("loading-percent");
+  const sEl = document.getElementById("loading-status");
   const loadInt = setInterval(function() {
     progress += Math.floor(Math.random() * 4) + 1;
     if (progress >= 100) {
-      progress = 100; clearInterval(loadInt); pEl.innerText = "100%"; sEl.innerText = "All assets ready.";
-      setTimeout(function() { document.getElementById("loading-screen").style.display = "none"; document.getElementById("title-screen").style.display = "flex"; gameState = "TITLE"; unlockAllAudio(); }, 450);
-    } else { pEl.innerText = progress + "%"; if (progress > 40 && progress < 75) sEl.innerText = "Loading map & entities..."; else if (progress >= 75) sEl.innerText = "Finalizing shaders & audio..."; }
+      progress = 100;
+      clearInterval(loadInt);
+      pEl.innerText = "100%";
+      sEl.innerText = "All assets ready.";
+      setTimeout(function() {
+        document.getElementById("loading-screen").style.display = "none";
+        document.getElementById("title-screen").style.display = "flex";
+        gameState = "TITLE";
+      }, 450);
+    } else {
+      pEl.innerText = progress + "%";
+      if (progress > 40 && progress < 75) sEl.innerText = "Loading map & entities...";
+      else if (progress >= 75) sEl.innerText = "Finalizing shaders & audio...";
+    }
   }, 45);
 }
+
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", runLoadingSimulation);
 } else {
   runLoadingSimulation();
 }
+
 function onTitleScreenClick() {
   if (gameState !== "TITLE") return;
   unlockAllAudio();
