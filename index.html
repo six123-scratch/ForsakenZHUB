@@ -1769,7 +1769,13 @@ if (document.readyState === "loading") {
 } else {
   runLoadingSimulation();
 }
-function onTitleScreenClick() { if (gameState !== "TITLE") return; unlockAllAudio(); startLobbyAudio(); document.getElementById("title-screen").style.display = "none"; document.getElementById("mode-modal").style.display = "flex"; }
+function onTitleScreenClick() {
+  if (gameState !== "TITLE") return;
+  unlockAllAudio();
+  startLobbyAudio();
+  document.getElementById("title-screen").style.display = "none";
+  document.getElementById("mode-modal").style.display = "flex";
+}
 
 // =======================================================
 // INVENTORY LOADOUT UI, EMOTE ANIMATION & COMMAND PANEL
