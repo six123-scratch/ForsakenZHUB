@@ -3034,63 +3034,7 @@ window.addEventListener("mousemove", function(e){
     }
   }
 });
-
-function applyPlayerAppearance() {
-  if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
-  const isParty = (survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY");
-  const is007 = (survivorChar === "007n7"), isS = (survivorChar === "SHEDLETSKY");
-  const isGuest = (survivorChar === "GUEST1337");
-  playerNoob.is007 = is007; playerNoob.isShed = isS; playerNoob.isG1337 = isGuest;
-
-  if (playerNoob.parts) {
-    if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
-    if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
-    if (playerNoob.parts.partyHair) playerNoob.parts.partyHair.visible = isParty;
-    if (playerNoob.parts.guestHair) playerNoob.parts.guestHair.visible = isGuest;
-
-    if (isGuest) {
-      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
-      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
-      if (!guestTexCache) guestTexCache = createGuest1337Textures();
-      const g = guestTexCache;
-      const camoM = new THREE.MeshStandardMaterial({ map: g.armTex });
-      playerNoob.parts.torso.material = [camoM, camoM, camoM, camoM, new THREE.MeshStandardMaterial({ map: g.torsoBackTex }), new THREE.MeshStandardMaterial({ map: g.torsoFrontTex })];
-      const skM = new THREE.MeshStandardMaterial({ color: 0xc7def5 });
-      playerNoob.parts.head.material = [skM, skM, skM, skM, skM, new THREE.MeshStandardMaterial({ map: g.faceTex })];
-      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ map: g.armTex });
-      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: g.armTex });
-      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: g.legTex });
-      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: g.legTex });
-    } else if (is007) {
-      applySkinTo007Mesh(playerNoob, survivorSkins["007n7"] || "DEFAULT");
-    } else if (isParty) {
-      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
-      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
-      if (!partyNoobTexCache) partyNoobTexCache = createPartyNoobTextures();
-      const p = partyNoobTexCache;
-      playerNoob.parts.torso.material = new THREE.MeshStandardMaterial({ map: p.torsoTex, roughness: 0.85 });
-      const skinM = new THREE.MeshStandardMaterial({ color: 0xd9e638 });
-      playerNoob.parts.head.material = [skinM, skinM, skinM, skinM, skinM, new THREE.MeshStandardMaterial({ map: p.faceTex })];
-      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
-      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ map: p.armTex, roughness: 0.85 });
-      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ map: p.lLegTex, roughness: 0.85 });
-      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ map: p.rLegTex, roughness: 0.85 });
-    } else {
-      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
-      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
-      const sk = getSurvivorSkinColors(survivorChar, survivorSkins[survivorChar] || "DEFAULT");
-      playerNoob.parts.torso.material = isS
-        ? [new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ color: sk.torso }), new THREE.MeshStandardMaterial({ map: createShedSFOTHBack() }), new THREE.MeshStandardMaterial({ map: createShedShirt() })]
-        : new THREE.MeshStandardMaterial({ color: sk.torso });
-      const skM = new THREE.MeshStandardMaterial({ color: sk.skin });
-      playerNoob.parts.head.material = [skM, skM, skM, skM, skM, new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", isS ? "shed" : "norm") })];
-      playerNoob.parts.lArm.material = new THREE.MeshStandardMaterial({ color: sk.arm });
-      playerNoob.parts.rArm.material = new THREE.MeshStandardMaterial({ color: sk.arm });
-      playerNoob.parts.lLeg.material = new THREE.MeshStandardMaterial({ color: sk.legs });
-      playerNoob.parts.rLeg.material = new THREE.MeshStandardMaterial({ color: sk.legs });
-    }
-  }
-}
+  
 function updateUIState() {
   document.getElementById("freecam-bar").style.display = isFreecam ? "flex" : "none";
   if (isFreecam) {
