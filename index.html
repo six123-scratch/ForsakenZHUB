@@ -754,7 +754,12 @@ let currentMap = "FOREST";
 const scene = new THREE.Scene(), mapFog = new THREE.FogExp2(0x0b101d, 0.0068);
 scene.background = new THREE.Color(0x020308); scene.fog = mapFog;
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+catch (e1) {
+  try { renderer = new THREE.WebGLRenderer({ antialias: false }); }
+  catch (e2) { alert("WebGL browser sedang penuh! Tutup & buka ulang browser lalu buka lagi."); throw e2; }
+}
 renderer.setSize(window.innerWidth, window.innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.AmbientLight(0x7c8aa6, 0.95));
