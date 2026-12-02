@@ -479,6 +479,15 @@ window.onerror = function(msg, url, line, col) {
 <audio id="sfx-corrupt" preload="auto"><source src="corrupt.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-pizza" preload="auto"><source src="pizza.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-minion-spawn" preload="auto"><source src="minion_spawn.mp3" type="audio/mpeg"></audio>
+  <audio id="sfx-guest-block-used" preload="auto"><source src="guest_block_used.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-block-hit" preload="auto"><source src="guest_block_hit.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-charge-amb" preload="auto"><source src="guest_charge_ambience.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-charge-col" preload="auto"><source src="guest_charge_collision.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-charge-timeout" preload="auto"><source src="guest_charge_timeout.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-charge-hit" preload="auto"><source src="guest_charge_hit.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-punch-windup" preload="auto"><source src="guest_punch_windup.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-punch-hit" preload="auto"><source src="guest_punch_hit.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-punch-parry" preload="auto"><source src="guest_punch_parry.mp3" type="audio/mpeg"></audio>
 <video id="lobby-tv-video" loop muted autoplay playsinline crossorigin="anonymous" style="display:none;"><source src="trailer.mp4" type="video/mp4"></video>
 
 <div id="survivor-hud-list"></div>
@@ -624,7 +633,16 @@ const sfx = {
   noliNovaThrow: document.getElementById("noli-nova-throw"), noliNovaBoom: document.getElementById("noli-nova-boom"),
   noliObsStart: document.getElementById("noli-obs-start"), noliObsCancel: document.getElementById("noli-obs-cancel"),
   noliObsTp: document.getElementById("noli-obs-tp"), noliObsWarn: document.getElementById("noli-obs-warn"),
-  noliHallucEnd: document.getElementById("noli-halluc-end"), noliStun: document.getElementById("noli-stun")
+  noliHallucEnd: document.getElementById("noli-halluc-end"), noliStun: document.getElementById("noli-stun"),
+  guestBlockUsed: document.getElementById("sfx-guest-block-used"),
+  guestBlockHit: document.getElementById("sfx-guest-block-hit"),
+  guestChargeAmb: document.getElementById("sfx-guest-charge-amb"),
+  guestChargeCol: document.getElementById("sfx-guest-charge-col"),
+  guestChargeTimeout: document.getElementById("sfx-guest-charge-timeout"),
+  guestChargeHit: document.getElementById("sfx-guest-charge-hit"),
+  guestPunchWindup: document.getElementById("sfx-guest-punch-windup"),
+  guestPunchHit: document.getElementById("sfx-guest-punch-hit"),
+  guestPunchParry: document.getElementById("sfx-guest-punch-parry")
 };
 
 function playSynthTone(freq, dur, type, gainVal) {
@@ -684,7 +702,7 @@ function playEmoteAudio(em) {
 }
 function stopAndResetAllAudio() {
   [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
-    .concat(cLayers, xLayers, nLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb, sfx.gui, sfx.noliAmb])
+    .concat(cLayers, xLayers, nLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb, sfx.gui, sfx.noliAmb, sfx.guestChargeAmb])
     .forEach(function(a){ if (a) { a.pause(); a.currentTime = 0; } });
   activeLayerIndex = 0; activeChaseKiller = ""; document.getElementById("vignette").style.boxShadow = "none";
 }
@@ -2434,6 +2452,7 @@ function applyDamageToPlayer(rawDmg, attacker, isBasicM1) {
       speedBoostMultiplier = 1.35; addStatusEffect("speed", "SPEED I + PARRY READY!", "#fde047", 2);
       safeTimeout(function(){ if (speedBoostMultiplier === 1.35) speedBoostMultiplier = 1; }, 2000);
       if (attacker) { attacker.speedMult = 0.7; safeTimeout(function(){ attacker.speedMult = 1; }, 1000); }
+      playSFXWithFallback(sfx.guestBlockHit, function(){ playSynthTone(620, 0.18, "triangle", 0.22); });
       showToast("BLOCK SUKSES! (+10 HP & PARRY READY!)", "#38bdf8");
       return;
     } else {
@@ -3174,10 +3193,12 @@ function useSkill3() { if (isHelpless && playerRole === "SURVIVOR") return; if (
 function useSkill4() { if (playerRole === "KILLER" && killerType === "1x1x1x1") use1xRejuvenate(activeKillers[0]); }
 function useBasicAttack() { if (playerRole === "KILLER") { if (killerType === "Noli") useNoliStab(activeKillers[0]); else if (killerType === "1x1x1x1") use1xSlash(activeKillers[0]); else killerTagM1(activeKillers[0]); } }
 
-// GUEST 1337 SKILLS
+// GUEST 1337 SKILLS + MP3 SFX
+function stopGuestChargeAmb() { if (sfx.guestChargeAmb && !sfx.guestChargeAmb.paused) { sfx.guestChargeAmb.pause(); sfx.guestChargeAmb.currentTime = 0; } }
 function useGuestBlock() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
   cdQ = true; animateCD("cd-q", 27, function(){ cdQ = false; });
+  playSFXWithFallback(sfx.guestBlockUsed, function(){ playSynthTone(300, 0.14, "sine", 0.16); });
   guestBlockActive = true; hasResistance = true; playerNoob.isBlocking = true; speedBoostMultiplier = 0.5;
   addStatusEffect("block", "BLOCKING (RES V)", "#38bdf8", 1);
   playerNoob.parts.rArm.rotation.set(1.55, 0, -0.7); playerNoob.parts.lArm.rotation.set(1.55, 0, 0.7);
@@ -3189,6 +3210,7 @@ function useGuestBlock() {
 function useGuestCharge() {
   if (cdE || guestChargeTimer > 0 || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
   cdE = true; animateCD("cd-e", 40, function(){ cdE = false; });
+  playSFX(sfx.guestChargeAmb);
   guestChargeTimer = 90; guestChargeElapsed = 0; guestChargeHitMap = new Set();
   showToast("GUEST 1337: CHARGE!", "#60a5fa");
 }
@@ -3197,6 +3219,7 @@ function useGuestPunch() {
   cdR = true; animateCD("cd-r", 55, function(){ cdR = false; });
   const isParry = guestParryReady; guestParryReady = false; updateSkillButtonsForRole();
   const windupMs = isParry ? 400 : 600;
+  playSFXWithFallback(sfx.guestPunchWindup, function(){ playSynthTone(240, 0.18, "triangle", 0.14); });
   playerNoob.isAttackAnim = true; playerNoob.parts.torso.rotation.y = -0.5; playerNoob.parts.rArm.rotation.set(-0.9, 0, 0.25);
   safeTimeout(function(){
     if (isPlayerDead || gameState !== "INGAME") { playerNoob.isAttackAnim = false; return; }
@@ -3214,12 +3237,13 @@ function useGuestPunch() {
         hitAny = true;
         const pushStr = isParry ? 14 : 6, pDir = k.position.clone().sub(playerNoob.position).normalize();
         moveWithCollision(k, pDir.x * pushStr, pDir.z * pushStr);
-        playSFXWithFallback(sfx.shedHit, function(){ playSynthTone(isParry ? 110 : 180, 0.25, "sawtooth", 0.24); });
         if (isParry) {
+          playSFXWithFallback(sfx.guestPunchParry, function(){ playSynthTone(110, 0.3, "sawtooth", 0.26); });
           k.state = "STUNNED"; k.isSlamming = false; k.parts.head.rotation.x = 0.5;
           showToast("PARRY PUNCH! (35 DMG + STUN 2s!)", "#fde047");
           safeTimeout(function(){ if (k.state === "STUNNED") { k.state = "IDLE"; k.parts.head.rotation.x = 0; } }, 2000);
         } else {
+          playSFXWithFallback(sfx.guestPunchHit, function(){ playSynthTone(180, 0.22, "sawtooth", 0.22); });
           k.speedMult = 0.55; showToast("PUNCH! (25 DMG + SLOWNESS II 2s)", "#38bdf8");
           safeTimeout(function(){ k.speedMult = 1; }, 2000);
         }
@@ -3228,7 +3252,6 @@ function useGuestPunch() {
     safeTimeout(function(){ playerNoob.isAttackAnim = false; resetCharPose(playerNoob); }, 280);
   }, windupMs);
 }
-
 // SHEDLETSKY SKILLS
 function useShedSlash() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
@@ -3549,28 +3572,37 @@ function animate() {
   }
 
   const cc = (playerRole === "KILLER" && activeKillers[0]) ? activeKillers[0] : playerNoob;
-  if (guestChargeTimer > 0 && playerRole === "SURVIVOR" && !isPlayerDead) {
+   if (guestChargeTimer > 0 && playerRole === "SURVIVOR" && !isPlayerDead) {
     guestChargeTimer--; guestChargeElapsed++;
+    if (keys["KeyA"]) camYaw += 0.04;
+    if (keys["KeyD"]) camYaw -= 0.04;
+    const cDiff = ((camYaw - playerNoob.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    playerNoob.rotation.y += Math.max(-0.085, Math.min(0.085, cDiff));
+    playerNoob.parts.torso.rotation.x = 0.38; playerNoob.parts.rArm.rotation.x = 1.4;
     playerNoob.parts.torso.rotation.x = 0.38; playerNoob.parts.rArm.rotation.x = 1.4;
     const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
     const ox = playerNoob.position.x, oz = playerNoob.position.z;
     moveWithCollision(playerNoob, fwd.x * 0.65, fwd.z * 0.65); animateWalkingLimbs(playerNoob, 0.35);
     if (Math.hypot(playerNoob.position.x - ox, playerNoob.position.z - oz) < 0.08) {
-      guestChargeTimer = 0; resetCharPose(playerNoob); showToast("Charge Menabrak Tembok!", "#f44");
+      guestChargeTimer = 0; resetCharPose(playerNoob); stopGuestChargeAmb();
+      playSFXWithFallback(sfx.guestChargeCol, function(){ playSynthTone(95, 0.28, "sawtooth", 0.2); });
+      showToast("Charge Menabrak Tembok!", "#f44");
     } else {
       for (let ki = 0; ki < activeKillers.length; ki++) {
         const k = activeKillers[ki];
         if (!guestChargeHitMap.has(k) && playerNoob.position.distanceTo(k.position) < 4.5) {
-          guestChargeHitMap.add(k); guestChargeTimer = 0; resetCharPose(playerNoob);
+          guestChargeHitMap.add(k); guestChargeTimer = 0; resetCharPose(playerNoob); stopGuestChargeAmb();
           const kb = 4 + Math.min(30, guestChargeElapsed) * 0.25, dir = k.position.clone().sub(playerNoob.position).normalize();
           moveWithCollision(k, dir.x * kb, dir.z * kb);
           hasResistance = true; addStatusEffect("res", "RESISTANCE III", "#38bdf8", 1); safeTimeout(function(){ hasResistance = false; }, 500);
-          playSynthTone(160, 0.2, "square", 0.2); showToast("CHARGE HIT! (5 DMG + KNOCKBACK)", "#38bdf8");
+          playSFXWithFallback(sfx.guestChargeHit, function(){ playSynthTone(160, 0.2, "square", 0.2); });
+          showToast("CHARGE HIT! (5 DMG + KNOCKBACK)", "#38bdf8");
           break;
         }
       }
       if (guestChargeTimer === 0 && guestChargeHitMap.size === 0) {
-        resetCharPose(playerNoob);
+        resetCharPose(playerNoob); stopGuestChargeAmb();
+        playSFXWithFallback(sfx.guestChargeTimeout, function(){ playSynthTone(150, 0.25, "sine", 0.16); });
         let dk = 999; activeKillers.forEach(function(k){ dk = Math.min(dk, playerNoob.position.distanceTo(k.position)); });
         const slDur = Math.min(15, Math.max(2, Math.round(dk / 8)));
         hasSlowness = true; addStatusEffect("slow", "SLOWNESS II (MISS)", "#a6f", slDur); safeTimeout(function(){ hasSlowness = false; }, slDur * 1000);
