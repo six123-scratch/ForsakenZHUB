@@ -2296,7 +2296,6 @@ function resetCharPose(c) {
   if (!c || !c.parts) return;
   if (!c.isRagdolled) { c.rotation.x = 0; c.rotation.z = 0; }
   c.parts.torso.position.y = 3; c.parts.torso.rotation.set(0, 0, 0);
-  c.parts.torso.position.y = 3; c.parts.torso.rotation.set(0, 0, 0);
   c.parts.head.position.y = 4.65; c.parts.head.rotation.set(0, 0, 0);
   c.parts.lArm.rotation.set(0, 0, 0); c.parts.rArm.rotation.set(0, 0, 0);
   c.parts.lLeg.rotation.set(0, 0, 0); c.parts.rLeg.rotation.set(0, 0, 0);
@@ -4119,8 +4118,6 @@ function handleG666RushTick(k, allSurvs) {
   for (let i = 0; i < allSurvs.length; i++) {
     const s = allSurvs[i];
     if (s.alive && checkHitbox(k, s, 6.6, 3.0) && !s.isInvulnerable) {
-    const s = allSurvs[i];
-    if (s.alive && checkHitbox(k, s, 6.2) && !s.isInvulnerable) {
       playSFXWithFallback(sfx.g666Slash, function(){ playSynthTone(150, 0.2, "sawtooth", 0.22); });
       applyCorrupt(s, 2, 10);
       deliverHitToTarget(s, dmg, k, false);
