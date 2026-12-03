@@ -3481,8 +3481,8 @@ setInterval(function(){
       const isPartyNoobLast = (ls === playerNoob && survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY") || (ls.isRemotePeer && ls.survChar === "NOOB" && ls.survSkin === "PARTY");
       if (ls.is007 && killerType === "c00lkidd") { lmsMode = "PLEAD"; timerSeconds = 90; b.innerText = "PLEAD\n(FATHER & SON)"; b.style.color = "#fff"; }
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
-      else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 90; b.innerText = "REMORSE\n(ABOUT US)"; b.style.color = "#f472b6"; }
-      else if (killerType === "Guest 666" && isNoobLast) { lmsMode = "DEAD_RINGER"; timerSeconds = 90; b.innerText = "DEAD RINGER"; b.style.color = "#ef4444"; }
+      else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 105; b.innerText = "REMORSE\n(ABOUT US)"; b.style.color = "#f472b6"; }
+      else if (killerType === "Guest 666" && isNoobLast) { lmsMode = "DEAD_RINGER"; timerSeconds = 94; b.innerText = "DEAD RINGER"; b.style.color = "#ef4444"; }
       else { lmsMode = "NORMAL"; timerSeconds = 75; b.innerText = "LAST MAN STANDING!"; b.style.color = "#f00"; }
       b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500);
     }
