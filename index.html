@@ -19,6 +19,8 @@ window.onerror = function(msg, url, line, col) {
   body{margin:0;overflow:hidden;background:#000;font-family:Arial,sans-serif;user-select:none}
   #vignette{position:absolute;inset:0;pointer-events:none;z-index:5;transition:box-shadow .3s}
   #blind-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.78);pointer-events:none;z-index:4;display:none}
+  #corrupt-overlay{position:absolute;inset:0;background:radial-gradient(circle,rgba(153,27,27,0.18) 20%,rgba(120,0,0,0.72) 100%);pointer-events:none;z-index:4;display:none;animation:noliShake .18s infinite}
+  #g666-binary-fx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:monospace;font-weight:900;font-size:64px;letter-spacing:10px;color:#ff1122;text-shadow:0 0 28px #ff0000,0 0 60px #000;background:rgba(20,0,0,0.48);z-index:43;pointer-events:none;text-align:center;line-height:1.15}
 
   /* LOADING SCREEN SKETSA HITAM PUTIH (0% - 100%) */
   #loading-screen{
@@ -258,6 +260,7 @@ window.onerror = function(msg, url, line, col) {
 </head>
 <body>
 <div id="blind-overlay"></div>
+<div id="corrupt-overlay"></div>
 <div id="vignette"></div>
 <div id="crosshair"></div>
 <div id="event-toast"></div>
@@ -294,7 +297,6 @@ window.onerror = function(msg, url, line, col) {
   </div>
 </div>
 
-<!-- TOMBOL TAS (BACKPACK) & EMOTE -->
 <div id="lobby-side-btns">
   <div class="icon-sq-btn" onclick="openLoadout('Survivors')" title="Inventory / Pilih Karakter">
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
@@ -310,13 +312,11 @@ window.onerror = function(msg, url, line, col) {
 </div>
 <button id="btn-emote-ingame" onclick="triggerEmote()">🕺 EMOTE [B]</button>
 
-<!-- FREECAM BAR -->
 <div id="freecam-bar">
   <span>🎥 FREECAM AKTIF (WASD Gerak • Spasi Naik • Z/Alt Turun • Shift Cepat)</span>
   <button id="btn-exit-freecam" onclick="exitFreecam()">KELUAR FREECAM [Ctrl+C]</button>
 </div>
 
-<!-- TOMBOL & MODAL HOST COMMAND PANEL -->
 <button id="btn-cmd-panel" onclick="toggleCommandPanel()">⚙ COMMAND PANEL</button>
 <div id="cmd-panel-modal">
   <div class="cmd-title"><span>HOST COMMAND PANEL</span><span style="cursor:pointer;color:#f87171;" onclick="toggleCommandPanel()">✕</span></div>
@@ -336,7 +336,6 @@ window.onerror = function(msg, url, line, col) {
   <button class="cmd-btn stop" onclick="hostForceEndRound()">⏹ END ROUND LANGSUNG</button>
 </div>
 
-<!-- BUILDING TOOLS BY F3X UI -->
 <div id="f3x-ui">
   <div class="f3x-head"><span>⬛ BUILDING TOOLS BY F3X</span><span style="cursor:pointer;color:#f87171;" onclick="closeF3X()">✕</span></div>
   <div style="font-size:10px;color:#94a3b8;">Pilih bagian tubuh di bawah untuk digerakkan / di-pose</div>
@@ -378,15 +377,16 @@ window.onerror = function(msg, url, line, col) {
     <button class="f3x-btn" onclick="spawnF3XItem('007')">+ 007n7</button>
     <button class="f3x-btn" onclick="spawnF3XItem('shed')">+ Shed</button>
     <button class="f3x-btn" onclick="spawnF3XItem('guest1337')">+ G1337</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('builderman')">+ Builderman</button>
     <button class="f3x-btn" onclick="spawnF3XItem('c00lkidd')">+ c00l</button>
     <button class="f3x-btn" onclick="spawnF3XItem('1x')">+ 1x</button>
     <button class="f3x-btn" onclick="spawnF3XItem('noli')">+ Noli</button>
+    <button class="f3x-btn" onclick="spawnF3XItem('guest666')">+ G666</button>
     <button class="f3x-btn" onclick="spawnF3XItem('spectre')">+ Spectre</button>
   </div>
   <button class="f3x-btn" style="background:#991b1b;border-color:#f87171;" onclick="deleteF3XSelected()">🗑 Hapus Terpilih</button>
 </div>
 
-<!-- FORSAKEN LOADOUT MODAL (KILLERS | SURVIVORS | EMOTES) -->
 <div id="loadout-modal">
   <div id="loadout-tabs">
     <button id="tab-Killers" class="ld-tab" onclick="switchLoadoutTab('Killers')">Killers</button>
@@ -412,7 +412,7 @@ window.onerror = function(msg, url, line, col) {
 <div id="observant-hud"><div>👁 OBSERVANT STANCE — Klik Generator / Wajah Noli di layar 3D untuk Teleport!</div><div id="observant-btns"></div></div>
 <div id="noli-jumpscare"><img id="noli-laugh-img" alt="Noli Laugh"><div id="noli-laugh-sub">HAHAHAHAHA!</div></div>
 <div id="npc-modal"><div id="npc-name">NPC</div><div id="npc-text">Halo!</div><div id="npc-options"></div></div>
-<div id="cutscene-overlay"><div id="cutscene-flash"></div><div id="red-slash-fx"></div><div id="noli-outro-stars"><div class="outro-star-big">✦</div></div><div id="intro-banner"><div id="intro-sub">This round's killer is...</div><div id="intro-name">c00lkidd</div></div><div id="outro-text-box"><div id="outro-title">The Killer won.</div><div id="outro-sub"></div></div></div>
+<div id="cutscene-overlay"><div id="cutscene-flash"></div><div id="red-slash-fx"></div><div id="g666-binary-fx">0101010101<br>0101010101</div><div id="noli-outro-stars"><div class="outro-star-big">✦</div></div><div id="intro-banner"><div id="intro-sub">This round's killer is...</div><div id="intro-name">c00lkidd</div></div><div id="outro-text-box"><div id="outro-title">The Killer won.</div><div id="outro-sub"></div></div></div>
 <div id="puzzle-modal"><div id="puzzle-title">PERBAIKI GENERATOR</div><div id="puzzle-stage-text" style="font-size:13px;color:#38bdf8;font-weight:bold;">Tahap: 0 / 5</div><div id="puzzle-sub">Selesaikan puzzle!</div><div id="puzzle-area"></div><button onclick="closePuzzle()" style="background:#a22;color:#fff;border:none;padding:6px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">Batal [ESC]</button></div>
 
 <audio id="audio-lobby" loop preload="auto"><source src="lobby_ambience.mp3" type="audio/mpeg"></audio>
@@ -458,6 +458,20 @@ window.onerror = function(msg, url, line, col) {
 <audio id="1x-layer2" loop preload="auto"><source src="1x_layer2.mp3" type="audio/mpeg"><source src="layer2.mp3" type="audio/mpeg"></audio>
 <audio id="1x-layer3" loop preload="auto"><source src="1x_layer3.mp3" type="audio/mpeg"><source src="layer3.mp3" type="audio/mpeg"></audio>
 <audio id="1x-layer4" loop preload="auto"><source src="1x_chase.mp3" type="audio/mpeg"><source src="1x_layer4.mp3" type="audio/mpeg"><source src="chase.mp3" type="audio/mpeg"></audio>
+<audio id="g666-layer1" loop preload="auto"><source src="g666_layer1.mp3" type="audio/mpeg"><source src="layer1.mp3" type="audio/mpeg"></audio>
+<audio id="g666-layer2" loop preload="auto"><source src="g666_layer2.mp3" type="audio/mpeg"><source src="layer2.mp3" type="audio/mpeg"></audio>
+<audio id="g666-layer3" loop preload="auto"><source src="g666_layer3.mp3" type="audio/mpeg"><source src="layer3.mp3" type="audio/mpeg"></audio>
+<audio id="g666-layer4" loop preload="auto"><source src="g666_layer4.mp3" type="audio/mpeg"><source src="g666_chase.mp3" type="audio/mpeg"><source src="chase.mp3" type="audio/mpeg"></audio>
+<audio id="g666-intro" preload="auto"><source src="g666_intro.mp3" type="audio/mpeg"></audio>
+<audio id="g666-outro" preload="auto"><source src="g666_outro.mp3" type="audio/mpeg"></audio>
+<audio id="g666-ambience" loop preload="auto"><source src="g666_ambience.mp3" type="audio/mpeg"></audio>
+<audio id="g666-slash" preload="auto"><source src="g666_slash.mp3" type="audio/mpeg"></audio>
+<audio id="g666-dash" preload="auto"><source src="g666_dash.mp3" type="audio/mpeg"></audio>
+<audio id="g666-tp" preload="auto"><source src="g666_tp.mp3" type="audio/mpeg"></audio>
+<audio id="g666-stab3" preload="auto"><source src="g666_stab3.mp3" type="audio/mpeg"></audio>
+<audio id="g666-corrupt-cast" preload="auto"><source src="g666_corrupt_cast.mp3" type="audio/mpeg"></audio>
+<audio id="g666-corrupt-hit" preload="auto"><source src="g666_corrupt_hit.mp3" type="audio/mpeg"></audio>
+<audio id="g666-entity-spawn" preload="auto"><source src="g666_entity_spawn.mp3" type="audio/mpeg"></audio>
 <audio id="audio-lms" loop preload="auto"><source src="lms.mp3" type="audio/mpeg"></audio>
 <audio id="audio-plead" loop preload="auto"><source src="plead.mp3" type="audio/mpeg"></audio>
 <audio id="audio-hatred" loop preload="auto"><source src="creation_of_hatred.mp3" type="audio/mpeg"><source src="hatred.mp3" type="audio/mpeg"><source src="lms.mp3" type="audio/mpeg"></audio>
@@ -479,7 +493,7 @@ window.onerror = function(msg, url, line, col) {
 <audio id="sfx-corrupt" preload="auto"><source src="corrupt.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-pizza" preload="auto"><source src="pizza.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-minion-spawn" preload="auto"><source src="minion_spawn.mp3" type="audio/mpeg"></audio>
-  <audio id="sfx-guest-block-used" preload="auto"><source src="guest_block_used.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-guest-block-used" preload="auto"><source src="guest_block_used.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-guest-block-hit" preload="auto"><source src="guest_block_hit.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-guest-charge-amb" preload="auto"><source src="guest_charge_ambience.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-guest-charge-col" preload="auto"><source src="guest_charge_collision.mp3" type="audio/mpeg"></audio>
@@ -488,6 +502,15 @@ window.onerror = function(msg, url, line, col) {
 <audio id="sfx-guest-punch-windup" preload="auto"><source src="guest_punch_windup.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-guest-punch-hit" preload="auto"><source src="guest_punch_hit.mp3" type="audio/mpeg"></audio>
 <audio id="sfx-guest-punch-parry" preload="auto"><source src="guest_punch_parry.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-sentry-build" preload="auto"><source src="sentry_build.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-sentry-amb" loop preload="auto"><source src="sentry_ambience.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-sentry-det" preload="auto"><source src="sentry_detected.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-sentry-fire" preload="auto"><source src="sentry_firing.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-sentry-dest" preload="auto"><source src="sentry_destroyed.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-disp-build" preload="auto"><source src="dispenser_build.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-disp-amb" loop preload="auto"><source src="dispenser_ambience.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-disp-dest" preload="auto"><source src="dispenser_destroyed.mp3" type="audio/mpeg"></audio>
+<audio id="sfx-bm-carry" preload="auto"><source src="carry_pickup.mp3" type="audio/mpeg"></audio>
 <video id="lobby-tv-video" loop muted autoplay playsinline crossorigin="anonymous" style="display:none;"><source src="trailer.mp4" type="video/mp4"></video>
 
 <div id="survivor-hud-list"></div>
@@ -549,7 +572,9 @@ let qHeld = false, isFreecam = false, freecamPos = new THREE.Vector3(0, 80, 30),
 let isTimerPaused = false, cmdTargetPlayer = "SELF";
 let injectIdx = 0, isCastingC00lgui = false;
 let guestMaxHPBonus = 0, guestBlockActive = false, guestParryReady = false, guestChargeTimer = 0, guestChargeElapsed = 0, guestChargeHitMap = new Set();
-let partyNoobTexCache = null, coolDadTexCache = null, guestTexCache = null;
+let partyNoobTexCache = null, coolDadTexCache = null, guestTexCache = null, buildermanTexCache = null, guest666TexCache = null;
+let bmIsBuilding = null, bmCarriedBuilding = null, bmBuildingPreview = null;
+const activeSentries = [], activeDispensers = [], digitalCorrupts = [], entityClones = [];
 const injectModes = ["Wander", "Pathfind", "Cursor"];
 const activeEffects = {}, effectsContainer = document.getElementById("status-effects");
 
@@ -570,9 +595,16 @@ function clearRoundTimers() {
   if (hallucEndTimer) { clearTimeout(hallucEndTimer); hallucEndTimer = null; }
   if (hallucScrambleInt) { clearInterval(hallucScrambleInt); hallucScrambleInt = null; }
   if (fakeNoliChaser) { scene.remove(fakeNoliChaser); fakeNoliChaser = null; }
+  activeSentries.forEach(function(b){ scene.remove(b.group); }); activeSentries.length = 0;
+  activeDispensers.forEach(function(b){ scene.remove(b.group); }); activeDispensers.length = 0;
+  digitalCorrupts.forEach(function(p){ scene.remove(p.mesh); }); digitalCorrupts.length = 0;
+  entityClones.forEach(function(c){ scene.remove(c); }); entityClones.length = 0;
+  if (bmBuildingPreview) { scene.remove(bmBuildingPreview); bmBuildingPreview = null; }
+  bmIsBuilding = null; bmCarriedBuilding = null;
   activeNovaProj = null; canDetonateNova = false;
   document.getElementById("observant-hud").style.display = "none";
   document.getElementById("noli-jumpscare").style.display = "none";
+  document.getElementById("corrupt-overlay").style.display = "none";
 }
 
 function showToast(m, c) {
@@ -618,6 +650,7 @@ const mp3IntroDTNoliC00l = document.getElementById("audio-intro-dt-noli-c00l");
 const cLayers = [null, document.getElementById("chase-layer1"), document.getElementById("chase-layer2"), document.getElementById("chase-layer3"), document.getElementById("chase-layer4")];
 const xLayers = [null, document.getElementById("1x-layer1"), document.getElementById("1x-layer2"), document.getElementById("1x-layer3"), document.getElementById("1x-layer4")];
 const nLayers = [null, document.getElementById("noli-layer1"), document.getElementById("noli-layer2"), document.getElementById("noli-layer3"), document.getElementById("noli-layer4")];
+const gLayers = [null, document.getElementById("g666-layer1"), document.getElementById("g666-layer2"), document.getElementById("g666-layer3"), document.getElementById("g666-layer4")];
 const bgmLMS = document.getElementById("audio-lms"), bgmPlead = document.getElementById("audio-plead"), bgmHatred = document.getElementById("audio-hatred"), bgm2v3 = document.getElementById("audio-2v3");
 const bgmAmb = document.getElementById("audio-ambience"), bgmPizzaAmb = document.getElementById("audio-pizza-ambience");
 const sfx = {
@@ -642,7 +675,26 @@ const sfx = {
   guestChargeHit: document.getElementById("sfx-guest-charge-hit"),
   guestPunchWindup: document.getElementById("sfx-guest-punch-windup"),
   guestPunchHit: document.getElementById("sfx-guest-punch-hit"),
-  guestPunchParry: document.getElementById("sfx-guest-punch-parry")
+  guestPunchParry: document.getElementById("sfx-guest-punch-parry"),
+  bmSentryBuild: document.getElementById("sfx-bm-sentry-build"),
+  bmSentryAmb: document.getElementById("sfx-bm-sentry-amb"),
+  bmSentryDet: document.getElementById("sfx-bm-sentry-det"),
+  bmSentryFire: document.getElementById("sfx-bm-sentry-fire"),
+  bmSentryDest: document.getElementById("sfx-bm-sentry-dest"),
+  bmDispBuild: document.getElementById("sfx-bm-disp-build"),
+  bmDispAmb: document.getElementById("sfx-bm-disp-amb"),
+  bmDispDest: document.getElementById("sfx-bm-disp-dest"),
+  bmCarry: document.getElementById("sfx-bm-carry"),
+  g666Intro: document.getElementById("g666-intro"),
+  g666Outro: document.getElementById("g666-outro"),
+  g666Amb: document.getElementById("g666-ambience"),
+  g666Slash: document.getElementById("g666-slash"),
+  g666Dash: document.getElementById("g666-dash"),
+  g666Tp: document.getElementById("g666-tp"),
+  g666Stab3: document.getElementById("g666-stab3"),
+  g666CorruptCast: document.getElementById("g666-corrupt-cast"),
+  g666CorruptHit: document.getElementById("g666-corrupt-hit"),
+  g666EntitySpawn: document.getElementById("g666-entity-spawn")
 };
 
 function playSynthTone(freq, dur, type, gainVal) {
@@ -660,7 +712,7 @@ function unlockAllAudio() {
   if (isAudioInit) return;
   isAudioInit = true;
   const all = [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
-    .concat(cLayers, xLayers, nLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb], Object.values(sfx));
+    .concat(cLayers, xLayers, nLayers, gLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb], Object.values(sfx));
   all.forEach(function(a){
     if (!a) return;
     try {
@@ -702,7 +754,7 @@ function playEmoteAudio(em) {
 }
 function stopAndResetAllAudio() {
   [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
-    .concat(cLayers, xLayers, nLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb, sfx.gui, sfx.noliAmb, sfx.guestChargeAmb])
+    .concat(cLayers, xLayers, nLayers, gLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmAmb, bgmPizzaAmb, sfx.gui, sfx.noliAmb, sfx.g666Amb, sfx.guestChargeAmb, sfx.bmSentryAmb, sfx.bmDispAmb])
     .forEach(function(a){ if (a) { a.pause(); a.currentTime = 0; } });
   activeLayerIndex = 0; activeChaseKiller = ""; document.getElementById("vignette").style.boxShadow = "none";
 }
@@ -712,13 +764,14 @@ function startRoundAudio() {
   const amb = (currentMap === "PIZZA") ? bgmPizzaAmb : bgmAmb;
   if (amb) { amb.volume = 0.4; amb.play().catch(function(){}); }
   if ((killerType === "Noli" || activeKillers.some(function(k){ return k.kType === "Noli"; })) && sfx.noliAmb) { sfx.noliAmb.volume = 0.25; sfx.noliAmb.play().catch(function(){}); }
+  if ((killerType === "Guest 666" || activeKillers.some(function(k){ return k.kType === "Guest 666"; })) && sfx.g666Amb) { sfx.g666Amb.volume = 0.25; sfx.g666Amb.play().catch(function(){}); }
 }
 function switchSingleLayer(t, kType) {
   const kt = kType || killerType;
-  const set = (kt === "1x1x1x1") ? xLayers : (kt === "Noli" ? nLayers : cLayers);
+  const set = (kt === "1x1x1x1") ? xLayers : (kt === "Noli" ? nLayers : (kt === "Guest 666" ? gLayers : cLayers));
   const c = set[t];
   if (activeLayerIndex !== t || activeChaseKiller !== kt) {
-    cLayers.concat(xLayers, nLayers).forEach(function(l){ if (l && !l.paused) { l.pause(); l.currentTime = 0; } });
+    cLayers.concat(xLayers, nLayers, gLayers).forEach(function(l){ if (l && !l.paused) { l.pause(); l.currentTime = 0; } });
     activeLayerIndex = t; activeChaseKiller = kt;
     if (c) { c.currentTime = 0; c.volume = 0.5; c.play().catch(function(){}); }
   } else if (c && c.paused) { c.volume = 0.5; c.play().catch(function(){}); }
@@ -728,7 +781,7 @@ function update4LayerChase(d, nearestKType) {
   const v = document.getElementById("vignette"), curAmb = (currentMap === "PIZZA") ? bgmPizzaAmb : bgmAmb;
   const kt = nearestKType || killerType;
   if (lmsTriggered) {
-    cLayers.concat(xLayers, nLayers).forEach(function(l){ if (l && !l.paused) { l.pause(); l.currentTime = 0; } });
+    cLayers.concat(xLayers, nLayers, gLayers).forEach(function(l){ if (l && !l.paused) { l.pause(); l.currentTime = 0; } });
     activeLayerIndex = 0; activeChaseKiller = ""; if (curAmb && !curAmb.paused) curAmb.volume = 0.05;
     let tr = bgmLMS; if (lmsMode === "PLEAD") tr = bgmPlead; else if (lmsMode === "HATRED") tr = bgmHatred; else if (lmsMode === "2V3") tr = bgm2v3;
     if (tr && tr.paused) { tr.currentTime = 0; tr.volume = 0.55; tr.play().catch(function(){}); }
@@ -736,7 +789,74 @@ function update4LayerChase(d, nearestKType) {
     return;
   }
   [bgmLMS, bgmPlead, bgmHatred, bgm2v3].forEach(function(t){ if (t && !t.paused) t.pause(); });
-  const gc = (kt === "1x1x1x1") ? "0,255,50" : (kt === "Noli" ? "168,85,247" : "255,0,0");
+  const gc = (kt === "1x1x1x1") ? "0,255,50" : (kt === "Noli" ? "168,85,247" : (kt === "Guest 666" ? "210,0,20" : "255,0,0"));
+  if (playerRole === "KILLER") {
+    if (d <= 28) { switchSingleLayer(4, killerType); if (curAmb) curAmb.volume = 0.1; v.style.boxShadow = "inset 0 0 80px rgba(" + gc + ",0.45)"; }
+    else { switchSingleLayer(0, killerType); if (curAmb) curAmb.volume = 0.4; v.style.boxShadow = "none"; }
+    return;
+  }
+  if (playerNoob.hallucinationLvl && playerNoob.hallucinationLvl >= 1 && d > 80) { switchSingleLayer(1, "Noli"); if (curAmb) curAmb.volume = 0.25; v.style.boxShadow = "inset 0 0 65px rgba(168,85,247,0.3)"; return; }
+  if (d > 80) { switchSingleLayer(0, kt); if (curAmb) curAmb.volume = 0.4; v.style.boxShadow = "none"; }
+  else if (d > 55) { switchSingleLayer(1, kt); if (curAmb) curAmb.volume = 0.25; v.style.boxShadow = "inset 0 0 50px rgba(" + gc + ",0.15)"; }
+  else if (d > 36) { switchSingleLayer(2, kt); if (curAmb) curAmb.volume = 0.18; v.style.boxShadow = "inset 0 0 80px rgba(" + gc + ",0.35)"; }
+  else if (d > 22) { switchSingleLayer(3, kt); if (curAmb) curAmb.volume = 0.1; v.style.boxShadow = "inset 0 0 110px rgba(" + gc + ",0.55)"; }
+  else { switchSingleLayer(4, kt); if (curAmb) curAmb.volume = 0.05; v.style.boxShadow = "inset 0 0 140px rgba(" + gc + ",0.85)"; }
+}
+function mkDynAudio(srcList, loop) {
+  const a = document.createElement("audio");
+  a.preload = "auto"; a.loop = !!loop;
+  srcList.forEach(function(s){ const src = document.createElement("source"); src.src = s; src.type = "audio/mpeg"; a.appendChild(src); });
+  document.body.appendChild(a);
+  return a;
+}
+const bgmDeadRinger = mkDynAudio(["dead_ringer.mp3", "deadringer.mp3", "lms.mp3"], true);
+const bgmRemorse = mkDynAudio(["remorse.mp3", "about_us.mp3", "lms.mp3"], true);
+
+function unlockAllAudio() {
+  if (isAudioInit) return;
+  isAudioInit = true;
+  const all = [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
+    .concat(cLayers, xLayers, nLayers, gLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmDeadRinger, bgmRemorse, bgmAmb, bgmPizzaAmb], Object.values(sfx));
+  all.forEach(function(a){
+    if (!a) return;
+    try {
+      a.muted = false; a.volume = 0;
+      const p = a.play();
+      if (p) p.then(function(){ if (a.volume === 0) { a.pause(); a.currentTime = 0; } }).catch(function(){});
+    } catch (e) {}
+  });
+  const tvVid = document.getElementById("lobby-tv-video");
+  if (tvVid) tvVid.play().catch(function(){});
+  setTimeout(function(){
+    if (gameState === "LOBBY" || gameState === "TITLE") startLobbyAudio();
+    else if (gameState === "INGAME") startRoundAudio();
+  }, 150);
+}
+function stopAndResetAllAudio() {
+  [bgmLobby, audioEmoteWave, audioEmoteGangnam, mp3IntroC00l, mp3Intro1x, mp3OutroC00l, mp3Outro1x, mp3IntroDT1xC00l, mp3IntroDT1xNoli, mp3IntroDTNoliC00l]
+    .concat(cLayers, xLayers, nLayers, gLayers, [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmDeadRinger, bgmRemorse, bgmAmb, bgmPizzaAmb, sfx.gui, sfx.noliAmb, sfx.g666Amb, sfx.guestChargeAmb, sfx.bmSentryAmb, sfx.bmDispAmb])
+    .forEach(function(a){ if (a) { a.pause(); a.currentTime = 0; } });
+  activeLayerIndex = 0; activeChaseKiller = ""; document.getElementById("vignette").style.boxShadow = "none";
+}
+function update4LayerChase(d, nearestKType) {
+  if (!isAudioInit || gameState !== "INGAME") return;
+  const v = document.getElementById("vignette"), curAmb = (currentMap === "PIZZA") ? bgmPizzaAmb : bgmAmb;
+  const kt = nearestKType || killerType;
+  if (lmsTriggered) {
+    cLayers.concat(xLayers, nLayers, gLayers).forEach(function(l){ if (l && !l.paused) { l.pause(); l.currentTime = 0; } });
+    activeLayerIndex = 0; activeChaseKiller = ""; if (curAmb && !curAmb.paused) curAmb.volume = 0.05;
+    let tr = bgmLMS;
+    if (lmsMode === "PLEAD") tr = bgmPlead;
+    else if (lmsMode === "HATRED") tr = bgmHatred;
+    else if (lmsMode === "2V3") tr = bgm2v3;
+    else if (lmsMode === "DEAD_RINGER") tr = bgmDeadRinger;
+    else if (lmsMode === "REMORSE") tr = bgmRemorse;
+    if (tr && tr.paused) { tr.currentTime = 0; tr.volume = 0.55; tr.play().catch(function(){}); }
+    v.style.boxShadow = lmsMode === "PLEAD" ? "inset 0 0 130px rgba(255,255,255,0.4)" : (lmsMode === "HATRED" ? "inset 0 0 130px rgba(0,255,50,0.6)" : (lmsMode === "REMORSE" ? "inset 0 0 130px rgba(236,72,153,0.65)" : "inset 0 0 120px rgba(255,0,0,0.75)"));
+    return;
+  }
+  [bgmLMS, bgmPlead, bgmHatred, bgm2v3, bgmDeadRinger, bgmRemorse].forEach(function(t){ if (t && !t.paused) t.pause(); });
+  const gc = (kt === "1x1x1x1") ? "0,255,50" : (kt === "Noli" ? "168,85,247" : (kt === "Guest 666" ? "210,0,20" : "255,0,0"));
   if (playerRole === "KILLER") {
     if (d <= 28) { switchSingleLayer(4, killerType); if (curAmb) curAmb.volume = 0.1; v.style.boxShadow = "inset 0 0 80px rgba(" + gc + ",0.45)"; }
     else { switchSingleLayer(0, killerType); if (curAmb) curAmb.volume = 0.4; v.style.boxShadow = "none"; }
@@ -1035,7 +1155,6 @@ function createC00lkiddSpan() { const m = document.createElement("canvas"); m.wi
 function createShedShirt() { const c = document.createElement("canvas"); c.width = 128; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#c00"; x.font = "bold 16px sans-serif"; x.textAlign = "center"; x.fillText("BLAME", 64, 45); x.fillText("JOHN", 64, 70); return new THREE.CanvasTexture(c); }
 function createShedSFOTHBack() { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#eef5e8"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#1e293b"; x.font = "bold 21px sans-serif"; x.textAlign = "center"; x.fillText("Remember that one", 128, 72); x.fillText("time when I totally", 128, 108); x.fillText("pwned you in SFOTH", 128, 144); return new THREE.CanvasTexture(c); }
 
-// TEKSTUR & RAMBUT PARTY NOOB, GUEST 1337, & C00L DAD
 function createPartyNoobTextures() {
   function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
   const skinCol = "#d9e638", darkBlue = "#10225c", brightBlue = "#2563eb";
@@ -1101,7 +1220,7 @@ function createGuest1337Textures() {
     x.lineWidth = 4; x.beginPath(); x.moveTo(36, 40); x.lineTo(52, 46); x.moveTo(92, 40); x.lineTo(76, 46); x.stroke();
     x.beginPath(); x.arc(46, 52, 4.5, 0, 7); x.arc(82, 52, 4.5, 0, 7); x.fill();
     x.lineWidth = 3.5; x.beginPath(); x.moveTo(52, 82); x.quadraticCurveTo(64, 77, 76, 82); x.stroke();
-    x.lineWidth = 2; x.beginPath(); x.moveTo(58, 95); x.lineTo(58, 101); x.moveTo(64, 96); x.lineTo(64, 103); x.lineTo(70, 95); x.lineTo(70, 101); x.stroke();
+    x.lineWidth = 2; x.beginPath(); x.moveTo(58, 95); x.lineTo(58, 101); x.lineTo(64, 96); x.lineTo(64, 103); x.lineTo(70, 95); x.lineTo(70, 101); x.stroke();
   });
   const torsoFrontTex = mk(128, 128, function(x){
     drawCamo(x, 0, 128); x.fillStyle = "#94a3b8"; x.fillRect(16, 6, 96, 114);
@@ -1168,6 +1287,100 @@ function createCoolDadTextures() {
   });
   return { faceFrontTex: faceFrontTex, faceBackTex: faceBackTex, torsoFrontTex: torsoFrontTex, torsoBackTex: torsoBackTex };
 }
+function createBuildermanTextures() {
+  function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
+  const skinCol = "#9bbfe0", hoodCol = "#212e3d", redCol = "#8a1818", denimCol = "#122b5c";
+  const faceTex = mk(128, 128, function(x){
+    x.fillStyle = skinCol; x.fillRect(0, 0, 128, 128); x.fillStyle = "#111";
+    x.lineWidth = 4; x.beginPath(); x.moveTo(36, 40); x.lineTo(52, 46); x.moveTo(92, 40); x.lineTo(76, 46); x.stroke();
+    x.beginPath(); x.arc(46, 52, 4.5, 0, 7); x.arc(82, 52, 4.5, 0, 7); x.fill();
+    x.lineWidth = 3.5; x.beginPath(); x.moveTo(46, 86); x.quadraticCurveTo(64, 73, 82, 82); x.stroke();
+  });
+  const torsoFrontTex = mk(128, 128, function(x){
+    x.fillStyle = hoodCol; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = redCol; x.beginPath(); x.moveTo(40, 0); x.lineTo(88, 0); x.lineTo(64, 34); x.closePath(); x.fill();
+    x.strokeStyle = "#0b1118"; x.lineWidth = 3; x.beginPath(); x.moveTo(64, 32); x.lineTo(64, 118); x.stroke();
+    x.lineWidth = 2.5; x.beginPath(); x.moveTo(48, 8); x.lineTo(48, 48); x.moveTo(80, 8); x.lineTo(80, 48); x.stroke();
+    x.strokeStyle = "#0b1118"; x.strokeRect(18, 72, 92, 42);
+    x.fillStyle = "#16202b"; x.fillRect(0, 116, 128, 12);
+    x.fillStyle = "#ffffff"; x.strokeStyle = "#b91c1c"; x.lineWidth = 4; x.font = "900 22px sans-serif"; x.textAlign = "center";
+    x.strokeText("R", 92, 42); x.fillText("R", 92, 42);
+  });
+  const torsoBackTex = mk(128, 128, function(x){
+    x.fillStyle = hoodCol; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = redCol; x.beginPath(); x.arc(64, 18, 28, 0, Math.PI); x.fill();
+    x.strokeStyle = "#0b1118"; x.lineWidth = 5; x.beginPath(); x.arc(64, 24, 34, 0.1, Math.PI - 0.1); x.stroke();
+    x.fillStyle = "#16202b"; x.fillRect(0, 116, 128, 12);
+  });
+  const lArmTex = mk(128, 128, function(x){
+    x.fillStyle = hoodCol; x.fillRect(0, 0, 128, 96);
+    x.fillStyle = "#111820"; x.fillRect(0, 84, 128, 14);
+    x.fillStyle = skinCol; x.fillRect(0, 98, 128, 30);
+    x.save(); x.translate(64, 52); x.rotate(-0.12);
+    x.strokeStyle = "#b91c1c"; x.lineWidth = 5; x.fillStyle = "#ffffff"; x.font = "900 28px sans-serif"; x.textAlign = "center";
+    x.strokeText("RōB", 0, 0); x.fillText("RōB", 0, 0); x.restore();
+  });
+  const rArmTex = mk(128, 128, function(x){
+    x.fillStyle = hoodCol; x.fillRect(0, 0, 128, 96);
+    x.fillStyle = "#111820"; x.fillRect(0, 84, 128, 14);
+    x.fillStyle = skinCol; x.fillRect(0, 98, 128, 30);
+  });
+  const legTex = mk(128, 128, function(x){
+    x.fillStyle = denimCol; x.fillRect(0, 0, 128, 110);
+    for (let y = 0; y < 110; y += 6) for (let px = 0; px < 128; px += 8) {
+      x.fillStyle = ((px + y) % 16 === 0) ? "#1a3c7d" : "#0e224a"; x.fillRect(px, y, 6, 4);
+    }
+    x.strokeStyle = "#eab308"; x.lineWidth = 3; x.beginPath(); x.arc(24, 8, 22, 0.2, Math.PI * 0.55); x.stroke();
+    x.fillStyle = "#111827"; x.fillRect(0, 110, 128, 18);
+    x.fillStyle = "#e2e8f0"; x.fillRect(14, 120, 100, 8);
+  });
+  return { faceTex: faceTex, torsoFrontTex: torsoFrontTex, torsoBackTex: torsoBackTex, lArmTex: lArmTex, rArmTex: rArmTex, legTex: legTex };
+}
+function createGuest666Textures() {
+  function mk(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return new THREE.CanvasTexture(c); }
+  const faceTex = mk(128, 128, function(x){
+    x.fillStyle = "#060608"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#ff1111";
+    x.beginPath(); x.ellipse(44, 52, 8, 4, 0.2, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(84, 52, 8, 4, -0.2, 0, Math.PI * 2); x.fill();
+    x.fillRect(61, 44, 6, 22);
+    x.fillStyle = "#991b1b"; x.fillRect(28, 86, 12, 3); x.fillRect(82, 82, 14, 3);
+  });
+  const redBinTex = mk(128, 128, function(x){
+    x.fillStyle = "#cc0c0c"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#080202"; x.font = "bold 17px monospace";
+    ["11010110","10111001","11011010","01101110","10100110","00001101","11100101","01101101"].forEach(function(r, i){ x.fillText(r, 4, 15 + i * 15); });
+  });
+  const torsoFrontTex = mk(128, 128, function(x){
+    x.fillStyle = "#060608"; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#cc0c0c";
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(66, 0); x.lineTo(58, 32); x.lineTo(72, 62); x.lineTo(54, 96); x.lineTo(64, 128); x.lineTo(0, 128); x.closePath(); x.fill();
+    x.save(); x.clip();
+    x.fillStyle = "#080202"; x.font = "bold 16px monospace";
+    ["110101","101110","110110","011011","101001","000011","111001","011011"].forEach(function(r, i){ x.fillText(r, 4, 15 + i * 15); });
+    x.restore();
+    x.save(); x.translate(92, 64); x.rotate(-0.08);
+    x.strokeStyle = "#ef1111"; x.lineWidth = 5; x.fillStyle = "#060608";
+    x.fillRect(-16, -34, 24, 9); x.strokeRect(-16, -34, 24, 9);
+    x.beginPath(); x.moveTo(-22, -20); x.lineTo(20, -16); x.lineTo(24, 26); x.lineTo(-18, 30); x.closePath(); x.fill(); x.stroke();
+    x.strokeRect(-7, -5, 14, 18);
+    x.restore();
+    x.fillStyle = "#ff2222"; [[76,20],[112,34],[88,108],[108,92]].forEach(function(d){ x.fillRect(d[0], d[1], 4, 4); });
+  });
+  const corruptArmTex = mk(128, 128, function(x){
+    x.fillStyle = "#050507"; x.fillRect(0, 0, 128, 128);
+    x.save(); x.translate(64, 42); x.rotate(0.18);
+    x.strokeStyle = "#ef1111"; x.lineWidth = 4.5; x.fillStyle = "#090202";
+    x.beginPath();
+    x.moveTo(-26,-24); x.lineTo(-10,-28); x.lineTo(0,-10); x.lineTo(14,-26); x.lineTo(28,-18);
+    x.lineTo(12,0); x.lineTo(26,22); x.lineTo(10,28); x.lineTo(0,12); x.lineTo(-14,26); x.lineTo(-28,16); x.lineTo(-12,0);
+    x.closePath(); x.fill(); x.stroke();
+    x.restore();
+    x.fillStyle = "#ef2222"; x.font = "bold 14px monospace";
+    x.fillText("010110", 28, 92); x.fillText("101101", 28, 110);
+  });
+  return { faceTex: faceTex, redBinTex: redBinTex, torsoFrontTex: torsoFrontTex, corruptArmTex: corruptArmTex };
+}
 
 function setPartCol(p, hex) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m, i){ if (i < 5) m.color.setHex(hex); }); else p.material.color.setHex(hex); }
 function setPartOp(p, op) { if (!p || !p.material) return; if (Array.isArray(p.material)) p.material.forEach(function(m){ m.transparent = true; m.opacity = op; }); else { p.material.transparent = true; p.material.opacity = op; } }
@@ -1175,13 +1388,21 @@ function mkSword(col) { const sw = new THREE.Group(), bl = new THREE.Mesh(new TH
 
 function createR6(charType) {
   const g = new THREE.Group(), isRed = charType === "c00lkidd", is1x = charType === "1x", isNoli = charType === "noli";
-  const is007 = charType === "007", isShed = charType === "shed", isZom = charType === "zombie", isScared = charType === "scaredNoob", isShop = charType === "shopkeeper", isOp = charType === "operator", isSpec = charType === "spectre", isG1337 = charType === "guest1337";
-  const bc = isRed ? 0xd40000 : (is1x ? 0x00ff33 : (isNoli ? 0x2e1065 : (isZom ? 0x11aa33 : (isShed ? 0xffffff : (is007 ? 0x2856a3 : (isShop ? 0x7c3aed : (isOp ? 0x111318 : (isSpec ? 0x040406 : 0x0d69ac))))))));
-  const lc = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x1e073b : (isZom ? 0x11aa33 : (isShed ? 0xf5cd30 : (is007 ? 0xf8d9b0 : (isOp ? 0xf5cd30 : (isSpec ? 0x040406 : 0xf5cd30)))))));
-  const lg = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x0c0217 : (isZom ? 0x0d6622 : (isShed ? 0x1b5eb8 : (is007 ? 0x1b2a4a : (isShop ? 0x1e293b : (isOp ? 0x0a0b0e : (isSpec ? 0x040406 : 0x4b974b))))))));
+  const is007 = charType === "007", isShed = charType === "shed", isZom = charType === "zombie", isScared = charType === "scaredNoob", isShop = charType === "shopkeeper", isOp = charType === "operator", isSpec = charType === "spectre", isG1337 = charType === "guest1337", isBm = charType === "builderman", isG666 = charType === "guest666";
+  const bc = isRed ? 0xd40000 : (is1x ? 0x00ff33 : (isNoli ? 0x2e1065 : (isG666 ? 0x060608 : (isZom ? 0x11aa33 : (isShed ? 0xffffff : (is007 ? 0x2856a3 : (isBm ? 0x212e3d : (isShop ? 0x7c3aed : (isOp ? 0x111318 : (isSpec ? 0x040406 : 0x0d69ac))))))))));
+  const lc = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x1e073b : (isG666 ? 0x060608 : (isZom ? 0x11aa33 : (isShed ? 0xf5cd30 : (is007 ? 0xf8d9b0 : (isBm ? 0x9bbfe0 : (isOp ? 0xf5cd30 : (isSpec ? 0x040406 : 0xf5cd30)))))))));
+  const lg = isRed ? 0xd40000 : (is1x ? 0x111111 : (isNoli ? 0x0c0217 : (isG666 ? 0x050507 : (isZom ? 0x0d6622 : (isShed ? 0x1b5eb8 : (is007 ? 0x1b2a4a : (isBm ? 0x122b5c : (isShop ? 0x1e293b : (isOp ? 0x0a0b0e : (isSpec ? 0x040406 : 0x4b974b))))))))));
   const mb = new THREE.MeshStandardMaterial({ color: bc, transparent: is1x, opacity: is1x ? 0.6 : 1 });
   let tm = mb, lm = new THREE.MeshStandardMaterial({ color: isOp ? 0x111318 : lc }), rm = new THREE.MeshStandardMaterial({ color: isOp ? 0x111318 : lc }), mg1 = new THREE.MeshStandardMaterial({ color: lg }), mg2 = new THREE.MeshStandardMaterial({ color: lg });
   if (isNoli) { tm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35, metalness: 0.25 }); lm = new THREE.MeshStandardMaterial({ map: noliBinaryTex, roughness: 0.35 }); rm = new THREE.MeshStandardMaterial({ color: 0x080212, roughness: 0.45, metalness: 0.4 }); }
+  else if (isG666) {
+    if (!guest666TexCache) guest666TexCache = createGuest666Textures();
+    const blkM = new THREE.MeshStandardMaterial({ color: 0x060608, roughness: 0.85 });
+    const redBinM = new THREE.MeshStandardMaterial({ map: guest666TexCache.redBinTex, roughness: 0.7 });
+    tm = [redBinM, blkM, blkM, blkM, blkM, new THREE.MeshStandardMaterial({ map: guest666TexCache.torsoFrontTex })];
+    rm = redBinM;
+    lm = new THREE.MeshStandardMaterial({ map: guest666TexCache.corruptArmTex, roughness: 0.75 });
+  }
   else if (isRed) { const st = createC00lkiddSpan(), mk = function(t){ return new THREE.MeshStandardMaterial({ map: t }); }, sr = function(){ return new THREE.MeshStandardMaterial({ color: 0xd40000 }); }; tm = [sr(), sr(), sr(), sr(), sr(), mk(st.torsoTex)]; rm = [sr(), sr(), sr(), sr(), sr(), mk(st.rArmTex)]; lm = [sr(), sr(), sr(), sr(), sr(), mk(st.lArmTex)]; }
   else if (isShed) { tm = [mb, mb, mb, mb, new THREE.MeshStandardMaterial({ map: createShedSFOTHBack() }), new THREE.MeshStandardMaterial({ map: createShedShirt() })]; }
 
@@ -1259,6 +1480,46 @@ function createR6(charType) {
     lLeg.material = new THREE.MeshStandardMaterial({ map: gt.legTex });
     rLeg.material = new THREE.MeshStandardMaterial({ map: gt.legTex });
   }
+  if (isBm) {
+    if (!buildermanTexCache) buildermanTexCache = createBuildermanTextures();
+    const bt = buildermanTexCache, hoodM = new THREE.MeshStandardMaterial({ color: 0x212e3d }), skM = new THREE.MeshStandardMaterial({ color: 0x9bbfe0 });
+    torso.material = [hoodM, hoodM, hoodM, hoodM, new THREE.MeshStandardMaterial({ map: bt.torsoBackTex }), new THREE.MeshStandardMaterial({ map: bt.torsoFrontTex })];
+    head.material = [skM, skM, skM, skM, skM, new THREE.MeshStandardMaterial({ map: bt.faceTex })];
+    lArm.material = new THREE.MeshStandardMaterial({ map: bt.lArmTex });
+    rArm.material = new THREE.MeshStandardMaterial({ map: bt.rArmTex });
+    lLeg.material = new THREE.MeshStandardMaterial({ map: bt.legTex });
+    rLeg.material = new THREE.MeshStandardMaterial({ map: bt.legTex });
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
+    const bmHat = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), hatMat);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.86, 0.14, 14), hatMat); brim.position.y = 0.04;
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 1.38), new THREE.MeshStandardMaterial({ color: 0x111827 })); ridge.position.y = 0.38;
+    bmHat.add(dome, brim, ridge); bmHat.position.set(0, 0.52, 0); head.add(bmHat);
+  }
+  if (isG666) {
+    if (!guest666TexCache) guest666TexCache = createGuest666Textures();
+    const blkM = new THREE.MeshStandardMaterial({ color: 0x060608, roughness: 0.8 });
+    head.material = [blkM, blkM, blkM, blkM, blkM, new THREE.MeshStandardMaterial({ map: guest666TexCache.faceTex })];
+    const gCap = new THREE.Group(), capMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e });
+    const capTop = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.44, 1.36), capMat); capTop.position.y = 0.56;
+    const capVisor = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.14, 0.65), new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x450a0a })); capVisor.position.set(0, 0.36, -0.78);
+    gCap.add(capTop, capVisor); head.add(gCap);
+    lArm.scale.set(1.28, 1.15, 1.28);
+    const spikeM = new THREE.MeshStandardMaterial({ color: 0x040406, roughness: 0.7 });
+    [[-0.35, -0.4, 0.5], [0.25, -0.9, -0.4], [-0.4, -1.3, -0.35], [0.35, -1.6, 0.4]].forEach(function(sp){
+      const sk = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.75, 4), spikeM);
+      sk.position.set(sp[0], sp[1], sp[2]); sk.rotation.z = sp[0] > 0 ? -0.9 : 0.9; lArm.add(sk);
+    });
+    [-0.28, 0, 0.28].forEach(function(cx){
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 4), spikeM);
+      claw.position.set(cx, -2.35, -0.1); claw.rotation.x = Math.PI; lArm.add(claw);
+    });
+    const redDotM = new THREE.MeshBasicMaterial({ color: 0xff1122 });
+    [[-1.3, 3.8, 0.6], [1.2, 2.2, -0.6], [0.5, 4.9, 0.7]].forEach(function(dp){
+      const dt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), redDotM); dt.position.set(dp[0], dp[1], dp[2]); g.add(dt);
+    });
+    g.scale.set(1.06, 1.08, 1.06);
+  }
 
   if (isNoli) {
     const cuff = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.35, 1.12), new THREE.MeshStandardMaterial({ color: 0x9333ea, emissive: 0x581c87 })); cuff.position.y = -1.5; lArm.add(cuff);
@@ -1288,22 +1549,24 @@ function createR6(charType) {
   let shedSword = null;
   if (is1x) { const swR = mkSword(0x00ff33); swR.position.set(0, -2, -0.4); swR.rotation.x = Math.PI / 2; rArm.add(swR); const swL = mkSword(0x00ff33); swL.position.set(0, -2, -0.4); swL.rotation.x = Math.PI / 2; lArm.add(swL); }
   else if (isRed) { const sw = mkSword(0x111111); sw.position.set(0, -2, -0.4); sw.rotation.x = Math.PI / 2; rArm.add(sw); }
-  else if (!isNoli) { shedSword = mkSword(0xd4af37); shedSword.position.set(0, -2, -0.4); shedSword.rotation.x = Math.PI / 2; shedSword.visible = isShed; rArm.add(shedSword); }
+  else if (!isNoli && !isG666) { shedSword = mkSword(0xd4af37); shedSword.position.set(0, -2, -0.4); shedSword.rotation.x = Math.PI / 2; shedSword.visible = isShed; rArm.add(shedSword); }
   const fireMesh = new THREE.Group(); for (let f = 0; f < 3; f++) { const fl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.5), new THREE.MeshBasicMaterial({ color: f % 2 === 0 ? 0xff5500 : 0xffaa00, transparent: true, opacity: 0.85 })); fl.position.set((f - 1) * 0.5, 3.2 + f * 0.3, (f % 2) * 0.4 - 0.2); fireMesh.add(fl); } fireMesh.visible = false;
   const gui = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1, 0.1), new THREE.MeshBasicMaterial({ color: 0xff2222, wireframe: true })); gui.position.set(0, 3.2, -1); gui.visible = false;
-  const hl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.2, 1.4), new THREE.MeshBasicMaterial({ color: isNoli ? 0xc084fc : 0xffea00, wireframe: true, transparent: true, opacity: 0.8 })); hl.position.y = 2.6; hl.visible = false;
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.2, 1.4), new THREE.MeshBasicMaterial({ color: isNoli ? 0xc084fc : (isG666 ? 0xff1122 : 0xffea00), wireframe: true, transparent: true, opacity: 0.8 })); hl.position.y = 2.6; hl.visible = false;
   const held = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xaa2222 })); held.position.set(0, -1.9, -0.3); held.visible = false; rArm.add(held);
   g.add(torso, head, lArm, rArm, lLeg, rLeg, gui, hl, fireMesh);
   g.parts = { torso: torso, head: head, lArm: lArm, rArm: rArm, lLeg: lLeg, rLeg: rLeg, heldItem: held, highlightMesh: hl, burgerHat: hat, coolDadHat: coolDadHat, c00lguiTab: gui, shedHair: shedHair, partyHair: partyHair, guestHair: guestHair, shedSword: shedSword, eyeFlare: eyeFlare, fireMesh: fireMesh, noliStar: noliStar, noliShadowRing: noliShadowRing };
   head.f3xLabel = "Kepala"; torso.f3xLabel = "Badan";
   lArm.f3xLabel = "Tangan Kiri"; rArm.f3xLabel = "Tangan Kanan";
   lLeg.f3xLabel = "Kaki Kiri"; rLeg.f3xLabel = "Kaki Kanan";
-  g.is007 = is007; g.isShed = isShed; g.isG1337 = isG1337; g.isHighlighted = false; g.isUndetectable = false; g.hp = isG1337 ? 110 : 100; g.isInvulnerable = false; g.walkCycle = 0;
+  g.is007 = is007; g.isShed = isShed; g.isG1337 = isG1337; g.isBm = isBm; g.isG666 = isG666;
+  g.isHighlighted = false; g.isUndetectable = false; g.hp = isG1337 ? 110 : 100; g.isInvulnerable = false; g.walkCycle = 0;
   g.cdQ = false; g.cdE = false; g.cdR = false; g.isCastingGui = false; g.invCola = 0; g.invMedkit = 0; g.isHealingMedkit = false; g.genWorkTimer = 0; g.assignedGen = null; g.isGlitched = false; g.hallucinationLvl = 0;
   g.isAttackAnim = false; g.isRagdolled = false; g.isSlamming = false; g.targetYaw = 0;
   return g;
 }
-  // LOBBY FORSAKEN KABIN 2 LANTAI + TANGGA + PERAPIAN + TV VIDEO + KOTAK F3X
+
+// LOBBY FORSAKEN KABIN 2 LANTAI + TANGGA + PERAPIAN + TV VIDEO + KOTAK F3X
 const lobbyGroup = new THREE.Group(); lobbyGroup.position.set(0, 70, 0); scene.add(lobbyGroup);
 const lobbyBoxes = [];
 function addLobbyBox(x, z, w, d, topY, minY, isStep) {
@@ -1390,7 +1653,6 @@ const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 10), woodDark); cou
 const dispCola = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); dispCola.position.set(28, 5.2, -6); lobbyGroup.add(dispCola);
 const dispGear = createGearMesh(); dispGear.scale.set(0.65, 0.65, 0.65); dispGear.position.set(28, 5.2, -2); lobbyGroup.add(dispGear);
 
-// KOTAK TERSEMBUNYI: BUILDING TOOLS BY F3X DI BELAKANG KABIN
 const f3xTex = makeTexCanvas(128, 128, function(x){
   x.fillStyle = "#0a0a0c"; x.fillRect(0, 0, 128, 128);
   x.strokeStyle = "#334155"; x.lineWidth = 4; x.strokeRect(2, 2, 124, 124);
@@ -1421,6 +1683,9 @@ spawnLobbyNPC("007", "007", "007n7 (Hacker)", -14, 10, 0.4, "Aku berjaga di luar
 });
 spawnLobbyNPC("shed", "shed", "Shedletsky (Pelatih)", 5, -14, -0.5, "Blame John! Di dalam kabin lebih hangat. Pakai pedang [Q] untuk stun Killer 3 detik dan ayam goreng [E] buat pulihkan HP.", function(){
   return [{ label: "Equip SHEDLETSKY", fn: function(){ survivorChar = "SHEDLETSKY"; playerRole = "SURVIVOR"; rebuildPlayerNoobMesh(); updateUIState(); showToast("Equipped: SHEDLETSKY!", "#fc0"); closeNPCModal(); } }];
+});
+spawnLobbyNPC("builderman_npc", "builderman", "Builderman (Engineer)", 18, 22, -0.5, "Butuh pertahanan? Aku bisa bangun Sentry & Dispenser untuk menolong tim, lalu memindahkannya pakai Carry [R]!", function(){
+  return [{ label: "Equip BUILDERMAN", fn: function(){ survivorChar = "BUILDERMAN"; playerRole = "SURVIVOR"; rebuildPlayerNoobMesh(); updateUIState(); showToast("Equipped: BUILDERMAN!", "#fbbf24"); closeNPCModal(); } }];
 });
 spawnLobbyNPC("noob_inside", "noob", "Noob (Survivor)", -8, -22, 0.4, "Lagi nonton TV di dalam kabin nih! Kamu juga bisa naik tangga di sebelah kiri ke lantai 2!", function(){
   return [{ label: "Equip NOOB", fn: function(){ survivorChar = "NOOB"; playerRole = "SURVIVOR"; rebuildPlayerNoobMesh(); updateUIState(); showToast("Equipped: NOOB!", "#38bdf8"); closeNPCModal(); } }];
@@ -1494,14 +1759,17 @@ function applySkinTo007Mesh(mesh, skinId) {
 function applyPlayerAppearance() {
   if (gameState === "LOBBY" && playerRole === "KILLER") { rebuildPlayerNoobMesh(); return; }
   const isParty = (survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY");
-  const is007 = (survivorChar === "007n7"), isS = (survivorChar === "SHEDLETSKY"), isGuest = (survivorChar === "GUEST1337");
-  playerNoob.is007 = is007; playerNoob.isShed = isS; playerNoob.isG1337 = isGuest;
+  const is007 = (survivorChar === "007n7"), isS = (survivorChar === "SHEDLETSKY"), isGuest = (survivorChar === "GUEST1337"), isBm = (survivorChar === "BUILDERMAN");
+  playerNoob.is007 = is007; playerNoob.isShed = isS; playerNoob.isG1337 = isGuest; playerNoob.isBm = isBm;
   if (playerNoob.parts) {
     if (playerNoob.parts.shedHair) playerNoob.parts.shedHair.visible = isS;
     if (playerNoob.parts.shedSword) playerNoob.parts.shedSword.visible = isS;
     if (playerNoob.parts.partyHair) playerNoob.parts.partyHair.visible = isParty;
     if (playerNoob.parts.guestHair) playerNoob.parts.guestHair.visible = isGuest;
-    if (isGuest) {
+    if (isBm) {
+      if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
+      if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
+    } else if (isGuest) {
       if (playerNoob.parts.burgerHat) playerNoob.parts.burgerHat.visible = false;
       if (playerNoob.parts.coolDadHat) playerNoob.parts.coolDadHat.visible = false;
       if (!guestTexCache) guestTexCache = createGuest1337Textures();
@@ -1545,34 +1813,33 @@ function rebuildPlayerNoobMesh() {
   const pos = playerNoob.position.clone(), rot = playerNoob.rotation.y, vis = playerNoob.visible;
   scene.remove(playerNoob);
   const tp = (gameState === "LOBBY" && playerRole === "KILLER")
-    ? (killerType === "1x1x1x1" ? "1x" : (killerType === "Noli" ? "noli" : "c00lkidd"))
-    : (survivorChar === "007n7" ? "007" : (survivorChar === "SHEDLETSKY" ? "shed" : (survivorChar === "GUEST1337" ? "guest1337" : "noob")));
+    ? (killerType === "1x1x1x1" ? "1x" : (killerType === "Noli" ? "noli" : (killerType === "Guest 666" ? "guest666" : "c00lkidd")))
+    : (survivorChar === "007n7" ? "007" : (survivorChar === "SHEDLETSKY" ? "shed" : (survivorChar === "GUEST1337" ? "guest1337" : (survivorChar === "BUILDERMAN" ? "builderman" : "noob"))));
   playerNoob = createR6(tp);
   playerNoob.name = "Kamu"; playerNoob.position.copy(pos); playerNoob.rotation.y = rot; playerNoob.visible = vis;
   scene.add(playerNoob);
   if (!(gameState === "LOBBY" && playerRole === "KILLER")) applyPlayerAppearance();
 }
-
-let aiSurvivors = [], activeKillers = [], dtKillerPair = ["1x1x1x1", "c00lkidd"];
+  let aiSurvivors = [], activeKillers = [], dtKillerPair = ["1x1x1x1", "c00lkidd"];
 function buildRoundRoster(netCfg) {
   aiSurvivors.forEach(function(a){ scene.remove(a); }); aiSurvivors = [];
   activeKillers.forEach(function(k){ scene.remove(k); }); activeKillers = [];
 
   if (aiBotsEnabled && (playMode === "AI" || isHost)) {
-    const numAI = isDoubleTrouble ? 11 : 7, types = ["noob", "shed", "007"];
+    const numAI = isDoubleTrouble ? 11 : 7, types = ["noob", "shed", "007", "builderman"];
     for (let i = 0; i < numAI; i++) {
-      const tp = types[i % 3], ai = createR6(tp), ang = (i / numAI) * Math.PI * 2;
+      const tp = types[i % 4], ai = createR6(tp), ang = (i / numAI) * Math.PI * 2;
       ai.position.set(Math.cos(ang) * 65, 0, Math.sin(ang) * 65); ai.alive = true; ai.hp = 100;
-      ai.name = (tp === "shed" ? "Shedletsky" : (tp === "007" ? "007n7" : "Noob")) + " " + (i + 1);
+      ai.name = (tp === "shed" ? "Shedletsky" : (tp === "007" ? "007n7" : (tp === "builderman" ? "Builderman" : "Noob"))) + " " + (i + 1);
       ai.patrolTarget = new THREE.Vector3(); ai.assignedGen = pickRandomIncompleteGen(); scene.add(ai); aiSurvivors.push(ai);
     }
   }
 
   function addK(kt, pz, ab) {
-    const k = createR6(kt === "1x1x1x1" ? "1x" : (kt === "Noli" ? "noli" : "c00lkidd"));
+    const k = createR6(kt === "1x1x1x1" ? "1x" : (kt === "Noli" ? "noli" : (kt === "Guest 666" ? "guest666" : "c00lkidd")));
     k.kType = kt; k.name = kt; k.state = "IDLE"; k.atkCD = 0; k.abT = ab; k.dashT = 0; k.speedMult = 1;
     k.rushTimer = 0; k.rushElapsed = 0; k.rushHits = 0; k.reRushWindow = false; k.obsWindElapsed = 0; k.position.set(0, 0, pz);
-    k.add(new THREE.PointLight(kt === "1x1x1x1" ? 0x00ff33 : (kt === "Noli" ? 0x9333ea : 0xff0000), 2.8, 22));
+    k.add(new THREE.PointLight(kt === "1x1x1x1" ? 0x00ff33 : (kt === "Noli" ? 0x9333ea : (kt === "Guest 666" ? 0xdc2626 : 0xff0000)), 2.8, 22));
     scene.add(k); activeKillers.push(k);
   }
 
@@ -1586,9 +1853,9 @@ function buildRoundRoster(netCfg) {
     }
   } else {
     if (isDoubleTrouble) {
-      const allPairs = [["1x1x1x1", "c00lkidd"], ["1x1x1x1", "Noli"], ["Noli", "c00lkidd"]];
+      const allPairs = [["1x1x1x1", "c00lkidd"], ["1x1x1x1", "Noli"], ["Noli", "c00lkidd"], ["Guest 666", "c00lkidd"], ["Guest 666", "1x1x1x1"], ["Guest 666", "Noli"]];
       if (playerRole === "SURVIVOR") dtKillerPair = allPairs[Math.floor(Math.random() * allPairs.length)].slice();
-      else { const others = ["c00lkidd", "1x1x1x1", "Noli"].filter(function(x){ return x !== killerType; }); dtKillerPair = [killerType, others[Math.floor(Math.random() * others.length)]]; }
+      else { const others = ["c00lkidd", "1x1x1x1", "Noli", "Guest 666"].filter(function(x){ return x !== killerType; }); dtKillerPair = [killerType, others[Math.floor(Math.random() * others.length)]]; }
       addK(dtKillerPair[0], -82, 0); addK(dtKillerPair[1], 82, 200);
     } else {
       dtKillerPair = [killerType]; addK(killerType, -82, 0);
@@ -1609,7 +1876,7 @@ function getDTCombo() {
 }
 
 // =======================================================
-// CUTSCENE SYSTEM (SINGLE & DOUBLE TROUBLE INTRO/OUTRO)
+// CUTSCENE SYSTEM (TERMASUK GUEST 666 INTRO & OUTRO)
 // =======================================================
 const csStage = new THREE.Group(); csStage.position.set(0, -200, 0); csStage.visible = false; scene.add(csStage);
 let csObjects = [], csCamPos = new THREE.Vector3(0, -195, 12), csCamLook = new THREE.Vector3(0, -196, 0), csTick = null;
@@ -1618,7 +1885,9 @@ function clearCutsceneStage() {
   csObjects.forEach(function(o){ csStage.remove(o); }); csObjects = []; csStage.visible = false; scene.fog = mapFog;
   document.getElementById("cutscene-overlay").style.display = "none"; document.getElementById("intro-banner").style.display = "none";
   document.getElementById("outro-text-box").style.display = "none"; document.getElementById("noli-outro-stars").style.display = "none";
-  const rs = document.getElementById("red-slash-fx"); rs.style.opacity = "0"; rs.style.height = "0"; document.getElementById("cutscene-flash").style.opacity = "0";
+  document.getElementById("g666-binary-fx").style.display = "none";
+  const rs = document.getElementById("red-slash-fx"); rs.style.opacity = "0"; rs.style.height = "0";
+  const fl = document.getElementById("cutscene-flash"); fl.style.opacity = "0"; fl.style.background = "#000";
 }
 function makePosterTex(text, bg, fg) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 256; const x = c.getContext("2d"); x.fillStyle = bg || "#000"; x.fillRect(0, 0, 256, 256); x.fillStyle = fg || "#fff"; x.font = "bold 22px sans-serif"; x.textAlign = "center";
@@ -1627,7 +1896,7 @@ function makePosterTex(text, bg, fg) {
 
 function playKillerIntroCutscene(onDone) {
   clearCutsceneStage(); closeNPCModal(); closeLoadout(); gameState = "INTRO"; document.exitPointerLock(); updateUIState(); stopAndResetAllAudio(); csStage.visible = true; scene.fog = null;
-  const ov = document.getElementById("cutscene-overlay"), bn = document.getElementById("intro-banner"), nm = document.getElementById("intro-name"), fl = document.getElementById("cutscene-flash"), rs = document.getElementById("red-slash-fx");
+  const ov = document.getElementById("cutscene-overlay"), bn = document.getElementById("intro-banner"), nm = document.getElementById("intro-name"), fl = document.getElementById("cutscene-flash"), rs = document.getElementById("red-slash-fx"), gBin = document.getElementById("g666-binary-fx");
   ov.style.display = "block"; bn.style.display = "block";
   const amb = new THREE.AmbientLight(0xffffff, 0.75); csStage.add(amb); csObjects.push(amb);
 
@@ -1698,8 +1967,40 @@ function playKillerIntroCutscene(onDone) {
   }
 
   const singleK = (dtKillerPair && dtKillerPair[0]) || killerType;
-  nm.innerText = singleK; nm.style.color = (singleK === "Noli") ? "#c084fc" : ((singleK === "1x1x1x1") ? "#22c55e" : "#e11d48");
-  const spot = new THREE.SpotLight(singleK === "1x1x1x1" ? 0x22ff55 : (singleK === "Noli" ? 0xa855f7 : 0xff3333), 3, 60); spot.position.set(4, 14, 12); csStage.add(spot); csObjects.push(spot);
+  nm.innerText = singleK; nm.style.color = (singleK === "Noli") ? "#c084fc" : ((singleK === "1x1x1x1") ? "#22c55e" : (singleK === "Guest 666" ? "#ff1122" : "#e11d48"));
+  const spot = new THREE.SpotLight(singleK === "1x1x1x1" ? 0x22ff55 : (singleK === "Noli" ? 0xa855f7 : 0xff2222), 3, 60); spot.position.set(4, 14, 12); csStage.add(spot); csObjects.push(spot);
+
+  if (singleK === "Guest 666") {
+    playCutsceneMP3(sfx.g666Intro, function(){ playSynthTone(95, 1.3, "sawtooth", 0.22); });
+    const flr = new THREE.Mesh(new THREE.PlaneGeometry(75, 75), new THREE.MeshStandardMaterial({ color: 0x0a0406, roughness: 0.95 })); flr.rotation.x = -Math.PI / 2; csStage.add(flr); csObjects.push(flr);
+    const rLt = new THREE.PointLight(0xff1122, 3.6, 36); rLt.position.set(-2, 6, 4); csStage.add(rLt); csObjects.push(rLt);
+    const k6 = createR6("guest666"); k6.position.set(0, 0, -0.5); k6.rotation.y = Math.PI * 0.72; csStage.add(k6); csObjects.push(k6);
+    const noobBody = createR6("scaredNoob"); noobBody.position.set(2.0, 0.55, 0.5); noobBody.rotation.x = Math.PI / 2; noobBody.rotation.z = 0.4; noobBody.parts.head.visible = false; csStage.add(noobBody); csObjects.push(noobBody);
+    const noobHead = new THREE.Mesh(G_HEAD, new THREE.MeshStandardMaterial({ map: createFace("#f5cd30", "scared") }));
+    noobHead.position.set(1.6, 0.65, 1.4); csStage.add(noobHead); csObjects.push(noobHead);
+    let f = 0; csTick = setInterval(function(){
+      f++;
+      if (f < 48) {
+        const t = f / 48;
+        k6.parts.lArm.rotation.x = 1.45 * t; k6.parts.torso.rotation.x = 0.32 * t;
+        noobHead.position.set(1.6 - 0.9 * t, 0.65 + 2.45 * t, 1.4 - 0.8 * t);
+        csCamPos.set(2.2, -196.2, 6.8); csCamLook.set(0.4, -197.2, 0.4);
+      } else if (f < 92) {
+        const t = (f - 48) / 44;
+        k6.rotation.y = Math.PI * 0.72 + (Math.PI - Math.PI * 0.72) * t;
+        k6.parts.torso.rotation.x = 0.32 * (1 - t); k6.parts.lArm.rotation.x = 1.9;
+        noobHead.position.set(0.7 - 0.7 * t, 3.1 + 0.5 * t, 0.6 + 1.1 * t);
+        csCamPos.set(0.4, -195.6, 7.2 - t * 1.4); csCamLook.set(0, -195.9, 0);
+      } else {
+        gBin.style.display = "flex";
+        gBin.innerHTML = (f % 4 < 2) ? "0101010101<br>0101010101" : "1010101010<br>0101010101";
+        rLt.intensity = 5.5; csCamPos.set(0, -195.5, 5.4); csCamLook.set(0, -195.5, -0.5);
+      }
+      if (f === 122) fl.style.opacity = "1";
+      if (f >= 138) { clearCutsceneStage(); onDone(); }
+    }, 32);
+    return;
+  }
 
   if (singleK === "Noli") {
     playCutsceneMP3(sfx.noliIntro, function(){ playSynthTone(135, 0.9, "sawtooth", 0.2); });
@@ -1741,11 +2042,40 @@ function playKillerIntroCutscene(onDone) {
 
 function playKillerOutroCutscene(onDone) {
   clearCutsceneStage(); closeNPCModal(); closeLoadout(); gameState = "OUTRO"; document.exitPointerLock(); updateUIState(); stopAndResetAllAudio(); csStage.visible = true; scene.fog = null;
-  const ov = document.getElementById("cutscene-overlay"), ob = document.getElementById("outro-text-box"), os = document.getElementById("outro-sub"), fl = document.getElementById("cutscene-flash"), nStars = document.getElementById("noli-outro-stars");
+  const ov = document.getElementById("cutscene-overlay"), ob = document.getElementById("outro-text-box"), os = document.getElementById("outro-sub"), fl = document.getElementById("cutscene-flash"), nStars = document.getElementById("noli-outro-stars"), gBin = document.getElementById("g666-binary-fx");
   ov.style.display = "block"; ob.style.display = "block";
   const mainK = (dtKillerPair && dtKillerPair[0]) || killerType;
   os.innerText = isDoubleTrouble && dtKillerPair.length >= 2 ? (dtKillerPair[0] + " & " + dtKillerPair[1]) : mainK;
   const amb = new THREE.AmbientLight(0xffffff, 0.7); csStage.add(amb); csObjects.push(amb);
+
+  if (mainK === "Guest 666") {
+    playCutsceneMP3(sfx.g666Outro, function(){ playSynthTone(90, 1.4, "sawtooth", 0.24); });
+    const flr = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x090406, roughness: 0.95 })); flr.rotation.x = -Math.PI / 2; csStage.add(flr); csObjects.push(flr);
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(16, 8.5, 7), new THREE.MeshStandardMaterial({ color: 0x160a0d, roughness: 0.95 })); hill.position.set(0, 4.0, -4); csStage.add(hill); csObjects.push(hill);
+    const hillTop = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.0, 1.5, 7), new THREE.MeshStandardMaterial({ color: 0x1f0c11 })); hillTop.position.set(0, 7.6, -4); csStage.add(hillTop); csObjects.push(hillTop);
+    const rLt = new THREE.PointLight(0xff1122, 3.2, 48); rLt.position.set(0, 14, 2); csStage.add(rLt); csObjects.push(rLt);
+    const k6 = createR6("guest666"); k6.position.set(0, 8.2, -4); k6.rotation.y = Math.PI * 0.25; csStage.add(k6); csObjects.push(k6);
+    let f = 0; csTick = setInterval(function(){
+      f++;
+      if (f < 55) {
+        csCamPos.set(0, -196.2 + f * 0.08, 12.5 - f * 0.06);
+        csCamLook.set(0, -189.2, -4);
+      } else if (f < 92) {
+        const t = (f - 55) / 37;
+        k6.rotation.y = Math.PI * 0.25 + (Math.PI - Math.PI * 0.25) * t;
+        k6.parts.lArm.rotation.x = 0.65 * t;
+        csCamPos.set(0, -191.2, 6.2); csCamLook.set(0, -188.6, -4);
+      } else {
+        if (f === 92) { fl.style.background = "#ff0018"; fl.style.opacity = "0.85"; setTimeout(function(){ fl.style.opacity = "0"; }, 220); }
+        rLt.intensity = 7.0; gBin.style.display = "flex";
+        gBin.innerHTML = (f % 4 < 2) ? "0101010101<br>0101010101" : "1010101010<br>0101010101";
+        csCamPos.set(0, -190.8, 4.6); csCamLook.set(0, -188.2, -4);
+      }
+      if (f === 142) { fl.style.background = "#000"; fl.style.opacity = "1"; }
+      if (f >= 165) { clearCutsceneStage(); onDone(); }
+    }, 32);
+    return;
+  }
 
   if (mainK === "Noli") {
     playCutsceneMP3(sfx.noliOutro, function(){ playSynthTone(95, 1.2, "sawtooth", 0.2); });
@@ -1797,9 +2127,6 @@ function playKillerOutroCutscene(onDone) {
   }
 }
 
-// =======================================================
-// LOADING SCREEN + TITLE SCREEN
-// =======================================================
 function drawLoadingSketch() {
   const c = document.getElementById("sketch-canvas"); if (!c) return;
   const ctx = c.getContext("2d"); ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, 600, 340); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
@@ -1828,11 +2155,8 @@ if (document.readyState === "loading") window.addEventListener("DOMContentLoaded
 else runLoadingSimulation();
 function onTitleScreenClick() { if (gameState !== "TITLE") return; unlockAllAudio(); startLobbyAudio(); document.getElementById("title-screen").style.display = "none"; document.getElementById("mode-modal").style.display = "flex"; }
 
-// =======================================================
-// INVENTORY LOADOUT UI, SKINS, EMOTE & COMMAND PANEL
-// =======================================================
 let currentLdTab = "Survivors", selectedLdId = "NOOB";
-const survivorSkins = { NOOB: "DEFAULT", "007n7": "DEFAULT", SHEDLETSKY: "DEFAULT", GUEST1337: "DEFAULT" };
+const survivorSkins = { NOOB: "DEFAULT", "007n7": "DEFAULT", SHEDLETSKY: "DEFAULT", GUEST1337: "DEFAULT", BUILDERMAN: "DEFAULT" };
 const survivorSkinPalette = {
   NOOB: {
     DEFAULT: { name: "Default", torso: 0x0d69ac, skin: 0xf5cd30, arm: 0xf5cd30, legs: 0x4b974b },
@@ -1852,6 +2176,9 @@ const survivorSkinPalette = {
   GUEST1337: {
     DEFAULT: { name: "USM Marine", torso: 0x94a3b8, skin: 0xc7def5, arm: 0x475569, legs: 0x334155 },
     STEALTH: { name: "Night Ops", torso: 0x18181b, skin: 0xc7def5, arm: 0x27272a, legs: 0x09090b }
+  },
+  BUILDERMAN: {
+    DEFAULT: { name: "Builder Classic", torso: 0x212e3d, skin: 0x9bbfe0, arm: 0x212e3d, legs: 0x122b5c }
   }
 };
 function getSurvivorSkinColors(survName, skinId) {
@@ -1868,13 +2195,15 @@ const ldCatalog = {
   Killers: [
     { id: "c00lkidd", name: "c00lkidd", sub: "Tag, Walkspeed Override, Corrupt Nature, Pizza Delivery", col: "#b91c1c", ico: "c00l", img: "icon_c00lkidd.png" },
     { id: "1x1x1x1", name: "1x1x1x1", sub: "Slash, Mass Infection, Entanglement, Unstable Eye, Rejuvenate", col: "#15803d", ico: "1x", img: "icon_1x.png" },
-    { id: "Noli", name: "Noli", sub: "Stab (Void Star), Tahan [Q] Void Rush, Nova, Observant", col: "#581c87", ico: "NOLI", img: "icon_noli.png" }
+    { id: "Noli", name: "Noli", sub: "Stab (Void Star), Tahan [Q] Void Rush, Nova, Observant", col: "#581c87", ico: "NOLI", img: "icon_noli.png" },
+    { id: "Guest 666", name: "Guest 666", sub: "Rush Dash [Q], 666 [E], Corruption Maneuver [R], 666_Entity [T]", col: "#991b1b", ico: "G666", img: "icon_guest666.png" }
   ],
   Survivors: [
     { id: "NOOB", name: "Noob", sub: "Ghostburger, Slateskin III, Bloxy Cola", col: "#1d4ed8", ico: "NOOB", img: "icon_noob.png", hasSkins: true },
     { id: "007n7", name: "007n7", sub: "Clone, c00lgui Teleport, Inject 3 Modes", col: "#0f766e", ico: "007n7", img: "icon_007n7.png", hasSkins: true },
     { id: "SHEDLETSKY", name: "Shedletsky", sub: "Slash (Stun 3s), Fried Chicken (2 Charges)", col: "#ca8a04", ico: "SHED", img: "icon_shed.png", hasSkins: true },
-    { id: "GUEST1337", name: "Guest 1337", sub: "110 HP. Block [Q], Charge [E], Punch/Parry [R]", col: "#1e3a8a", ico: "G1337", img: "icon_guest1337.png", hasSkins: true }
+    { id: "GUEST1337", name: "Guest 1337", sub: "110 HP. Block [Q], Charge [E], Punch/Parry [R]", col: "#1e3a8a", ico: "G1337", img: "icon_guest1337.png", hasSkins: true },
+    { id: "BUILDERMAN", name: "Builderman", sub: "Sentry [Q], Dispenser [E], Carry [R]. Engineer Support.", col: "#d97706", ico: "BLD", img: "icon_builderman.png", hasSkins: true }
   ],
   Emotes: [
     { id: "WAVE", name: "Melambai (Wave)", sub: "Tangan terangkat ke atas kepala & melambai ramah + MP3!", col: "#334155", ico: "👋", img: "" },
@@ -1946,7 +2275,6 @@ function equipSelectedLoadout() {
   renderLoadoutGrid(); updateUIState(); updateCommandPanelUI();
 }
 
-// EMOTE ANIMATION SYSTEM
 function stopEmote(char) {
   if (!activeEmote) return;
   activeEmote = ""; stopEmoteAudio();
@@ -1961,7 +2289,7 @@ function resetCharPose(c) {
 }
 function triggerEmote() {
   if (gameState !== "LOBBY" && gameState !== "INGAME") return;
-  if (isPlayerDead || isCastingC00lgui || isUsingMedkit || isDrinkingOrEating) return;
+  if (isPlayerDead || isCastingC00lgui || isUsingMedkit || isDrinkingOrEating || bmIsBuilding) return;
   const cc = (gameState === "INGAME" && playerRole === "KILLER" && activeKillers[0]) ? activeKillers[0] : playerNoob;
   if (activeEmote === equippedEmote) { stopEmote(cc); return; }
   activeEmote = equippedEmote; emotePhase = 0; playEmoteAudio(activeEmote);
@@ -1994,7 +2322,6 @@ function applyEmotePose(char, em, ph) {
   }
 }
 
-// HOST COMMAND PANEL
 function toggleCommandPanel() {
   if (!isHost && playMode === "MULTIPLAYER") return;
   const el = document.getElementById("cmd-panel-modal");
@@ -2043,7 +2370,7 @@ function hostMakePlayerRole(role) {
   }
 }
 function hostToggleMap() { if (!isHost && playMode === "MULTIPLAYER") return; currentMap = currentMap === "FOREST" ? "PIZZA" : "FOREST"; applyMapEnvironment(); updateCommandPanelUI(); netBroadcast({ type: "CFG_SYNC", map: currentMap, dt: doubleTroubleEnabled, ai: aiBotsEnabled, nk: nextKillerChoice, tp: isTimerPaused }); }
-function hostCycleNextKiller() { if (!isHost && playMode === "MULTIPLAYER") return; const list = ["RANDOM", "c00lkidd", "1x1x1x1", "Noli"]; nextKillerChoice = list[(list.indexOf(nextKillerChoice) + 1) % list.length]; if (nextKillerChoice !== "RANDOM") killerType = nextKillerChoice; if (gameState === "LOBBY" && playerRole === "KILLER") rebuildPlayerNoobMesh(); updateCommandPanelUI(); }
+function hostCycleNextKiller() { if (!isHost && playMode === "MULTIPLAYER") return; const list = ["RANDOM", "c00lkidd", "1x1x1x1", "Noli", "Guest 666"]; nextKillerChoice = list[(list.indexOf(nextKillerChoice) + 1) % list.length]; if (nextKillerChoice !== "RANDOM") killerType = nextKillerChoice; if (gameState === "LOBBY" && playerRole === "KILLER") rebuildPlayerNoobMesh(); updateCommandPanelUI(); }
 function hostCycleNextKillerWho() {
   if (!isHost && playMode === "MULTIPLAYER") return;
   const opts = ["AUTO", "SELF", "AI"].concat(Object.keys(remotePeers));
@@ -2056,15 +2383,12 @@ function hostToggleAIBots() { if (!isHost && playMode === "MULTIPLAYER") return;
 function hostForceStart() { if (!isHost && playMode === "MULTIPLAYER") return; document.getElementById("cmd-panel-modal").style.display = "none"; if (gameState === "LOBBY") startNewRound(); }
 function hostForceEndRound() { if (!isHost && playMode === "MULTIPLAYER") return; document.getElementById("cmd-panel-modal").style.display = "none"; if (gameState === "INGAME") { if (playMode === "MULTIPLAYER") netBroadcast({ type: "END_ROUND", killerWon: false }); endRoundToLobby(false); } }
 
-// =======================================================
-// MULTIPLAYER REAL-TIME SYNC
-// =======================================================
 const peerConns = [], remotePeers = {};
 let myNetId = "P-" + Math.floor(1000 + Math.random() * 9000);
 
 function getR6TypeForPlayer(role, surv, kType) {
-  if (role === "KILLER") return kType === "1x1x1x1" ? "1x" : (kType === "Noli" ? "noli" : "c00lkidd");
-  return surv === "007n7" ? "007" : (surv === "SHEDLETSKY" ? "shed" : (surv === "GUEST1337" ? "guest1337" : "noob"));
+  if (role === "KILLER") return kType === "1x1x1x1" ? "1x" : (kType === "Noli" ? "noli" : (kType === "Guest 666" ? "guest666" : "c00lkidd"));
+  return surv === "007n7" ? "007" : (surv === "SHEDLETSKY" ? "shed" : (surv === "GUEST1337" ? "guest1337" : (surv === "BUILDERMAN" ? "builderman" : "noob")));
 }
 function createNameTagSprite(label, col) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.fillStyle = "rgba(0,0,0,0.65)"; x.fillRect(16, 12, 224, 40);
@@ -2074,6 +2398,7 @@ function createNameTagSprite(label, col) {
 function restoreR6Colors(mesh, charType, survSkinId) {
   if (!mesh || !mesh.parts) return;
   if (charType === "007") { applySkinTo007Mesh(mesh, survSkinId || "DEFAULT"); return; }
+  if (charType === "builderman") return;
   if (charType === "guest1337") {
     if (!guestTexCache) guestTexCache = createGuest1337Textures();
     const g = guestTexCache, camoM = new THREE.MeshStandardMaterial({ map: g.armTex }), skM = new THREE.MeshStandardMaterial({ color: 0xc7def5 });
@@ -2114,7 +2439,7 @@ function spawnOrUpdateRemotePeer(d) {
     if (rp && rp.mesh) scene.remove(rp.mesh);
     const mesh = createR6(desiredType), tag = createNameTagSprite("Teman (" + (d.role === "KILLER" ? d.kType : d.survChar) + ")", d.role === "KILLER" ? "#ef4444" : "#38bdf8");
     mesh.add(tag); scene.add(mesh);
-    rp = { id: d.id, mesh: mesh, tag: tag, charType: desiredType, targetPos: new THREE.Vector3(d.x, d.y, d.z), moving: false, role: d.role, survChar: d.survChar, kType: d.kType, hp: d.hp || 100, alive: !d.isDead, emote: d.emote || "", is007: d.survChar === "007n7", isShed: d.survChar === "SHEDLETSKY", isG1337: d.survChar === "GUEST1337", isInvis: false, isSlate: false, survSkin: d.survSkin || "DEFAULT" };
+    rp = { id: d.id, mesh: mesh, tag: tag, charType: desiredType, targetPos: new THREE.Vector3(d.x, d.y, d.z), moving: false, role: d.role, survChar: d.survChar, kType: d.kType, hp: d.hp || 100, alive: !d.isDead, emote: d.emote || "", is007: d.survChar === "007n7", isShed: d.survChar === "SHEDLETSKY", isG1337: d.survChar === "GUEST1337", isBm: d.survChar === "BUILDERMAN", isInvis: false, isSlate: false, survSkin: d.survSkin || "DEFAULT" };
     remotePeers[d.id] = rp; updateRoundInfoText();
     if (d.role === "SURVIVOR") restoreR6Colors(rp.mesh, rp.charType, rp.survSkin);
   }
@@ -2231,7 +2556,7 @@ setInterval(function(){
     onFire: !!(playerNoob.parts && playerNoob.parts.fireMesh && playerNoob.parts.fireMesh.visible), hl: !!playerNoob.isHighlighted
   });
   if (isHost && aiBotsEnabled && gameState === "INGAME" && aiSurvivors.length > 0) {
-    const list = aiSurvivors.map(function(a){ return { x: a.position.x, z: a.position.z, ry: a.rotation.y, hp: a.hp, alive: a.alive, tp: a.is007 ? "007" : (a.isShed ? "shed" : "noob"), name: a.name, moving: true }; });
+    const list = aiSurvivors.map(function(a){ return { x: a.position.x, z: a.position.z, ry: a.rotation.y, hp: a.hp, alive: a.alive, tp: a.is007 ? "007" : (a.isShed ? "shed" : (a.isBm ? "builderman" : "noob")), name: a.name, moving: true }; });
     netBroadcast({ type: "AI_SYNC", list: list });
   }
 }, 55);
@@ -2291,6 +2616,16 @@ function spawnFlyingNoliVoidStar(k) {
 function playKillerSlashAnim(k) {
   k.isAttackAnim = true;
   if (playMode === "MULTIPLAYER" && k === activeKillers[0] && playerRole === "KILLER") netBroadcast({ type: "ABILITY_FX", kind: "KILLER_SLASH", id: myNetId, kType: k.kType });
+  if (k.kType === "Guest 666") {
+    k.parts.torso.rotation.y = 0.45; k.parts.lArm.rotation.set(-0.8, 0, -0.35);
+    safeTimeout(function(){
+      if (k.state === "KILLING" || k.state === "STUNNED") { k.isAttackAnim = false; return; }
+      k.parts.torso.rotation.y = -0.55; k.parts.torso.rotation.x = 0.2; k.parts.lArm.rotation.set(2.15, 0, 0.3);
+      spawnVisualHitbox(k, 6.8, 0xdd1122);
+      safeTimeout(function(){ k.isAttackAnim = false; if (k.state !== "KILLING" && k.state !== "STUNNED") resetCharPose(k); }, 260);
+    }, 140);
+    return;
+  }
   if (k.kType === "Noli") {
     k.parts.torso.rotation.x = -0.15; k.parts.rArm.rotation.set(2.85, 0, 0.15); k.parts.lArm.rotation.set(2.45, 0, -0.2);
     safeTimeout(function(){
@@ -2360,16 +2695,16 @@ function updateSurvivorHUDList() {
   if (!el || gameState !== "INGAME" || isSpectating || (isPlayerDead && playerRole === "SURVIVOR")) { if (el) el.style.display = "none"; return; }
   el.style.display = "grid";
   const list = [];
-  if (playerRole === "SURVIVOR") list.push({ name: "Kamu (" + survivorChar + ")", hp: playerNoob.hp, maxHp: getPlayerMaxHP(), alive: !isPlayerDead, is007: survivorChar === "007n7", isShed: survivorChar === "SHEDLETSKY", isG1337: survivorChar === "GUEST1337" });
+  if (playerRole === "SURVIVOR") list.push({ name: "Kamu (" + survivorChar + ")", hp: playerNoob.hp, maxHp: getPlayerMaxHP(), alive: !isPlayerDead, is007: survivorChar === "007n7", isShed: survivorChar === "SHEDLETSKY", isG1337: survivorChar === "GUEST1337", isBm: survivorChar === "BUILDERMAN" });
   Object.keys(remotePeers).forEach(function(id){
     const rp = remotePeers[id];
-    if (rp.role === "SURVIVOR") list.push({ name: "Teman (" + rp.survChar + ")", hp: rp.hp, maxHp: rp.survChar === "GUEST1337" ? 110 : 100, alive: rp.alive, is007: rp.survChar === "007n7", isShed: rp.survChar === "SHEDLETSKY", isG1337: rp.survChar === "GUEST1337" });
+    if (rp.role === "SURVIVOR") list.push({ name: "Teman (" + rp.survChar + ")", hp: rp.hp, maxHp: rp.survChar === "GUEST1337" ? 110 : 100, alive: rp.alive, is007: rp.survChar === "007n7", isShed: rp.survChar === "SHEDLETSKY", isG1337: rp.survChar === "GUEST1337", isBm: rp.survChar === "BUILDERMAN" });
   });
   aiSurvivors.forEach(function(a){ list.push(a); });
   let html = "";
   list.forEach(function(s){
-    const bg = s.is007 ? "#0f766e" : (s.isShed ? "#ca8a04" : (s.isG1337 ? "#1e3a8a" : "#1d4ed8"));
-    const init = s.is007 ? "007" : (s.isShed ? "SH" : (s.isG1337 ? "G13" : "NB"));
+    const bg = s.is007 ? "#0f766e" : (s.isShed ? "#ca8a04" : (s.isG1337 ? "#1e3a8a" : (s.isBm ? "#b45309" : "#1d4ed8")));
+    const init = s.is007 ? "007" : (s.isShed ? "SH" : (s.isG1337 ? "G13" : (s.isBm ? "BM" : "NB")));
     const maxH = s.maxHp || 100, hpC = Math.max(0, Math.ceil(s.hp)), col = !s.alive ? "#ef4444" : (hpC > 60 ? "#4ade80" : (hpC > 30 ? "#facc15" : "#f87171"));
     html += '<div class="surv-badge' + (s.alive ? '' : ' dead') + '"><div class="surv-ico" style="background:' + bg + '">' + init + '</div><div class="surv-meta"><span class="surv-name">' + s.name + '</span><span class="surv-hp-txt" style="color:' + col + '">' + (s.alive ? hpC + "/" + maxH : "MATI") + '</span></div></div>';
   });
@@ -2396,21 +2731,29 @@ function deliverHitToTarget(s, dmg, k, isBasicM1) {
 function playKillAnimation(k, v) {
   if (k.state === "KILLING") return;
   k.state = "KILLING";
-  if (playMode === "MULTIPLAYER" && !v.isRemoteSim) netBroadcast({ type: "REMOTE_KILL_ANIM", killerType: k.kType, vx: v.position.x, vz: v.position.z, vry: v.rotation ? v.rotation.y : 0, vType: v.is007 ? "007" : (v.isShed ? "shed" : "noob") });
+  if (playMode === "MULTIPLAYER" && !v.isRemoteSim) netBroadcast({ type: "REMOTE_KILL_ANIM", killerType: k.kType, vx: v.position.x, vz: v.position.z, vry: v.rotation ? v.rotation.y : 0, vType: v.is007 ? "007" : (v.isShed ? "shed" : (v.isBm ? "builderman" : "noob")) });
   if (clones.indexOf(v) === -1 && !lmsTriggered) {
     timerSeconds += 30; showToast("+30 DETIK (SURVIVOR GUGUR!)", "#f44"); killedLocations.push(v.position.clone());
     if (k === activeKillers[0] && k.kType === "1x1x1x1" && rejuvenateCharges < 1) { rejuvenateCharges = 1; document.getElementById("label-s4").innerText = "Rejuvenate [T] (1)"; }
   }
-  const cp = createR6(v.is007 ? "007" : (v.isShed ? "shed" : (v.isG1337 ? "guest1337" : "noob")));
+  const cp = createR6(v.is007 ? "007" : (v.isShed ? "shed" : (v.isG1337 ? "guest1337" : (v.isBm ? "builderman" : "noob"))));
   cp.position.copy(v.position); cp.rotation.copy(v.rotation); scene.add(cp); corpses.push(cp); tempObjects.push(cp);
   v.alive = false; v.visible = false; v.isInvulnerable = false; v.isCastingGui = false; v.isHealingMedkit = false;
   v.parts.c00lguiTab.visible = false; v.parts.fireMesh.visible = false;
   if (v === playerNoob && playerRole === "SURVIVOR") {
-    closePuzzle(); cancelMedkit(); cancelC00lgui(); stopEmote(playerNoob); clearHallucination(playerNoob, false);
+    closePuzzle(); cancelMedkit(); cancelC00lgui(); cancelBuildermanConstruction(); stopEmote(playerNoob); clearHallucination(playerNoob, false);
+    if (bmCarriedBuilding) { destroyBuildermanStructure(bmCarriedBuilding); }
     camFocusOverride = cp; isPlayerDead = true; playerNoob.hp = 0; updatePlayerBarsUI();
     playerNoob.position.set(0, LOBBY_FLOOR_Y + 1.2, 14); clearAllEffects();
+    document.getElementById("corrupt-overlay").style.display = "none";
   }
   updateSurvivorHUDList();
+  if (k.kType === "Guest 666") {
+    k.parts.lArm.rotation.x = 2.4; k.parts.torso.rotation.x = 0.25;
+    spawnG666BinaryBurst(cp.position, 0xff1122);
+    safeTimeout(function(){ resetCharPose(k); cp.rotation.x = Math.PI / 2; cp.position.y = 0.6; k.state = "IDLE"; if (v === playerNoob && playerRole === "SURVIVOR") { camFocusOverride = null; cycleSpectate(); updateUIState(); } safeTimeout(function(){ scene.remove(cp); }, 5000); }, 850);
+    return;
+  }
   if (k.kType === "Noli") {
     k.parts.rArm.rotation.x = 2.3; k.parts.head.rotation.z = 0.25;
     const nBoom = mkVoidStar(2.0); nBoom.position.copy(cp.position); nBoom.position.y = 3; scene.add(nBoom); tempObjects.push(nBoom);
@@ -2467,7 +2810,10 @@ function applyDamageToPlayer(rawDmg, attacker, isBasicM1) {
       showToast("BLOCK PECAH! (-40% DMG + RES II)", "#f59e0b");
     }
   }
-  const dmg = hasResistance ? rawDmg * 0.6 : rawDmg; playerNoob.hp = Math.max(0, playerNoob.hp - dmg);
+  const dmg = hasResistance ? rawDmg * 0.6 : rawDmg;
+  if (bmIsBuilding) cancelBuildermanConstruction();
+  if (bmCarriedBuilding && dmg >= 10) { destroyBuildermanStructure(bmCarriedBuilding); showToast("Bangunan yang digendong hancur!", "#ef4444"); }
+  playerNoob.hp = Math.max(0, playerNoob.hp - dmg);
   if (chickenHoTTimer) { chickenDmgAccum += dmg; if (chickenDmgAccum >= 5) { clearInterval(chickenHoTTimer); chickenHoTTimer = null; removeStatusEffect("chicken"); showToast("Fried Chicken Terputus!", "#f44"); } }
   updatePlayerBarsUI();
   if (playerNoob.hp <= 0) {
@@ -2491,7 +2837,7 @@ function applyBurningToTarget(target, d, attacker) {
   if (target === playerNoob && playerRole === "SURVIVOR") addStatusEffect("burn", "BURNING I", "#ff4400", d);
   let t = 0; const bt = safeInterval(function(){ t++; if (t > d || !target.alive || gameState !== "INGAME" || target.isInvulnerable) { clearInterval(bt); target.parts.fireMesh.visible = false; if (target === playerNoob) removeStatusEffect("burn"); return; } if (target === playerNoob && playerRole === "SURVIVOR") applyDamageToPlayer(1.5, attacker); else { target.hp -= 1.5; if (target.hp <= 0 && attacker) playKillAnimation(attacker, target); } }, 1000);
 }
-  // NOLI PASSIVES & SFX SKILLS
+
 function clearHallucination(target, withJumpscare) {
   if (!target) return; target.hallucinationLvl = 0;
   if (target === playerNoob) {
@@ -2534,6 +2880,7 @@ function useNoliStab(k) {
   playSFXWithFallback(sfx.noliStabSw, function(){ playSynthTone(260, 0.14, "triangle", 0.12); });
   playKillerSlashAnim(k);
   safeTimeout(function(){
+    damageBuildermanStructuresAt(k, 8, 25);
     getAllTargetableSurvivors().forEach(function(s){
       if (s.alive && checkHitbox(k, s, 8) && !s.isInvulnerable) {
         playSFXWithFallback(sfx.noliStabHit, function(){ playSynthTone(160, 0.18, "sawtooth", 0.2); });
@@ -2544,11 +2891,7 @@ function useNoliStab(k) {
 }
 function stopNoliVoidRush(k) {
   if (!k) return;
-  if (k.state === "RUSH_WINDUP") {
-    k.state = "IDLE"; resetCharPose(k);
-    playSFXWithFallback(sfx.noliRushCancel, function(){ playSynthTone(200, 0.2, "sine", 0.1); });
-    if (k === activeKillers[0] && playerRole === "KILLER") showToast("Void Rush Berhenti (Q Dilepas)", "#c084fc");
-  } else if (k.state === "VOID_RUSHING") {
+  if (k.state === "RUSH_WINDUP" || k.state === "VOID_RUSHING") {
     k.state = "IDLE"; resetCharPose(k);
     playSFXWithFallback(sfx.noliRushCancel, function(){ playSynthTone(200, 0.2, "sine", 0.1); });
     if (k === activeKillers[0] && playerRole === "KILLER") showToast("Void Rush Dihentikan (Q Dilepas)", "#c084fc");
@@ -2700,7 +3043,6 @@ function usePickedMedkit() {
   safeTimeout(function(){ if (!isUsingMedkit) return; isUsingMedkit = false; playerNoob.parts.heldItem.visible = false; playerNoob.parts.rArm.rotation.x = 0; playerNoob.parts.lArm.rotation.x = 0; playerNoob.hp = Math.min(getPlayerMaxHP(), playerNoob.hp + 80); updatePlayerBarsUI(); showToast("MEDKIT SELESAI (+80 HP)", "#0e4"); }, 8000);
 }
 
-// PUZZLE
 function getNearestIncompleteGen(p) { let b = null, m = 6; generators.concat(fakeGenerators).forEach(function(g){ if (!g.done) { const d = p.distanceTo(g.group.position); if (d < m) { m = d; b = g; } } }); return b; }
 function pickRandomIncompleteGen() { const inc = generators.filter(function(g){ return !g.done; }); return inc.length > 0 ? inc[Math.floor(Math.random() * inc.length)] : null; }
 function completeGenerator(g, n) {
@@ -2802,7 +3144,6 @@ function tryClickObservantGenerator(clientX, clientY) {
   return false;
 }
 
-// SISTEM BUILDING TOOLS BY F3X
 let f3xActive = false, f3xTool = "MOVE", f3xPartMode = false;
 const f3xObjects = [], f3xRay = new THREE.Raycaster(), f3xMouse = new THREE.Vector2();
 let f3xSelected = null, f3xSelectedRoot = null, f3xBoxHelper = null;
@@ -2860,7 +3201,7 @@ function spawnF3XItem(type) {
     obj = createR6(type);
     obj.position.set(sx, LOBBY_FLOOR_Y + 1.2, sz);
     obj.rotation.y = camYaw + Math.PI;
-    obj.f3xLabel = "Karakter (" + (type === "guest1337" ? "Guest 1337" : type) + ")";
+    obj.f3xLabel = "Karakter (" + (type === "guest1337" ? "Guest 1337" : (type === "guest666" ? "Guest 666" : (type === "builderman" ? "Builderman" : type))) + ")";
   }
   obj.userData.f3xRoot = obj;
   obj.traverse(function(c){ c.userData.f3xRoot = obj; });
@@ -2904,7 +3245,6 @@ function trySelectF3XObject(clientX, clientY) {
   return false;
 }
 
-// FREECAM (CTRL + C) + KAMERA 360 & SHIFTLOCK
 let camYaw = 0, camPitch = 0.2, isPointerLocked = false, isMouseDown = false, prevMouseX = 0, prevMouseY = 0;
 function enterFreecam() {
   if (gameState !== "LOBBY" && gameState !== "INGAME") return;
@@ -2947,13 +3287,18 @@ window.addEventListener("mousemove", function(e){
 
 function updateSkillButtonsForRole() {
   const s1 = document.getElementById("label-s1"), s2 = document.getElementById("label-s2"), s3 = document.getElementById("label-s3"), s4 = document.getElementById("btn-s4"), b3 = document.getElementById("btn-s3"), is = document.getElementById("icon-sprint"), ls = document.getElementById("label-sprint"), hpRow = document.getElementById("hp-row"), port = document.getElementById("hud-portrait");
-  s4.style.display = (playerRole === "KILLER" && killerType === "1x1x1x1") ? "flex" : "none"; b3.style.display = "flex";
-  if (playerRole === "KILLER" && killerType === "Noli") {
+  s4.style.display = (playerRole === "KILLER" && (killerType === "1x1x1x1" || killerType === "Guest 666")) ? "flex" : "none"; b3.style.display = "flex";
+  if (playerRole === "KILLER" && killerType === "Guest 666") {
+    hpRow.style.display = "none"; port.innerText = "G666"; port.style.background = "#450a0a"; port.style.borderColor = "#ef4444";
+    s1.innerText = "Rush Dash [Q]"; s2.innerText = "666 [E]"; s3.innerText = "Corrupt [R]";
+    document.getElementById("label-s4").innerText = "666_Entity [T]";
+    is.innerText = "M1 / F"; ls.innerText = "SLASH (22)";
+  } else if (playerRole === "KILLER" && killerType === "Noli") {
     hpRow.style.display = "none"; port.innerText = "NOLI"; port.style.background = "#3b0764"; port.style.borderColor = "#c084fc";
     s1.innerText = "Void Rush [Tahan Q]"; s2.innerText = "Nova [E]"; s3.innerText = "Observant [R]"; is.innerText = "M1 / F"; ls.innerText = "STAB (25)";
   } else if (playerRole === "KILLER" && killerType === "1x1x1x1") {
     hpRow.style.display = "none"; port.innerText = "1x1x1x1"; port.style.background = "#064e3b"; port.style.borderColor = "#22c55e";
-    s1.innerText = "Mass Inf [Q]"; s2.innerText = "Entangle [E]"; s3.innerText = "Unstable [R]"; is.innerText = "M1 / F"; ls.innerText = "SLASH (20)";
+    s1.innerText = "Mass Inf [Q]"; s2.innerText = "Entangle [E]"; s3.innerText = "Unstable [R]"; document.getElementById("label-s4").innerText = "Rejuvenate [T] (" + rejuvenateCharges + ")"; is.innerText = "M1 / F"; ls.innerText = "SLASH (20)";
   } else if (playerRole === "KILLER") {
     hpRow.style.display = "none"; port.innerText = "c00lkidd"; port.style.background = "#7f1d1d"; port.style.borderColor = "#ef4444";
     s1.innerText = "Override [Q]"; s2.innerText = "Corrupt [E]"; s3.innerText = "Pizza [R]"; is.innerText = "M1 / F"; ls.innerText = "TAG (26.5)";
@@ -2966,6 +3311,9 @@ function updateSkillButtonsForRole() {
   } else if (survivorChar === "GUEST1337") {
     hpRow.style.display = "flex"; port.innerText = "G1337"; port.style.background = "#1e3a8a"; port.style.borderColor = "#93c5fd";
     s1.innerText = "Block [Q]"; s2.innerText = "Charge [E]"; s3.innerText = guestParryReady ? "PARRY! [R]" : "Punch [R]"; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
+  } else if (survivorChar === "BUILDERMAN") {
+    hpRow.style.display = "flex"; port.innerText = "BLD"; port.style.background = "#b45309"; port.style.borderColor = "#fbbf24";
+    s1.innerText = "Sentry [Q]"; s2.innerText = "Dispenser [E]"; s3.innerText = bmCarriedBuilding ? "Taruh [R]" : "Carry [R]"; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
   } else {
     hpRow.style.display = "flex"; port.innerText = "NOOB"; port.style.background = "#1d4ed8"; port.style.borderColor = "#facc15";
     s1.innerText = "Ghostburger [Q]"; s2.innerText = "Slateskin [E]"; s3.innerText = "Bloxy Cola [R]"; is.innerText = "SHIFT"; ls.innerText = "SPRINT";
@@ -3024,7 +3372,7 @@ function startNewRound(netCfg) {
   if (playMode === "MULTIPLAYER" && isHost && !netCfg) {
     isDoubleTrouble = doubleTroubleEnabled;
     const allIds = [myNetId].concat(Object.keys(remotePeers));
-    const kPool = ["c00lkidd", "1x1x1x1", "Noli"];
+    const kPool = ["c00lkidd", "1x1x1x1", "Noli", "Guest 666"];
     const k1 = (nextKillerChoice === "RANDOM") ? kPool[Math.floor(Math.random() * kPool.length)] : nextKillerChoice;
     killerAssigns = {}; dtKillerPair = [k1];
     if (nextKillerPlayer === "AI") aiKillerFlag = true;
@@ -3063,13 +3411,14 @@ function startNewRound(netCfg) {
   isDrinkingOrEating = false; isUsingMedkit = false; isCastingC00lgui = false; speedBoostMultiplier = 1; hasSlowness = false; playerVY = 0; isGrounded = true;
   cdQ = false; cdE = false; cdR = false; cdT = false; cdM1 = false; qHeld = false;
   guestMaxHPBonus = 0; guestBlockActive = false; guestParryReady = false; guestChargeTimer = 0;
+  bmIsBuilding = null; bmCarriedBuilding = null; if (bmBuildingPreview) { scene.remove(bmBuildingPreview); bmBuildingPreview = null; }
   ["cd-q", "cd-e", "cd-r", "cd-t", "cd-m1"].forEach(function(id){ document.getElementById(id).style.height = "0%"; });
-  killerSpeedMult = 1; rejuvenateCharges = 0; killedLocations = []; document.getElementById("blind-overlay").style.display = "none"; document.getElementById("label-s4").innerText = "Rejuvenate [T] (0)";
+  killerSpeedMult = 1; rejuvenateCharges = 0; killedLocations = []; document.getElementById("blind-overlay").style.display = "none"; document.getElementById("corrupt-overlay").style.display = "none"; document.getElementById("label-s4").innerText = "Rejuvenate [T] (0)";
   invCola = 0; invMedkit = 0; invGears = 0; updateInventoryUI(); spawnAllMapItems();
   generators.forEach(function(g){ g.stage = 0; g.gearsInserted = 0; g.done = false; g.lamp.material.color.setHex(0xff0000); });
   document.getElementById("gen-status").innerText = "Generator Selesai: 0 / 5";
 
-  if (playerRole === "SURVIVOR") { playerNoob.hp = getPlayerMaxHP(); playerNoob.alive = true; playerNoob.visible = true; playerNoob.isGhostInvis = false; playerNoob.isRagdolled = false; playerNoob.rotation.set(0, 0, 0); playerNoob.isInvulnerable = false; playerNoob.isUndetectable = false; playerNoob.hallucinationLvl = 0; playerNoob.parts.fireMesh.visible = false; updatePlayerBarsUI(); playerNoob.position.set((Math.random() - 0.5) * 18, 0, (Math.random() - 0.5) * 18); applyPlayerAppearance(); }
+  if (playerRole === "SURVIVOR") { playerNoob.hp = getPlayerMaxHP(); playerNoob.alive = true; playerNoob.visible = true; playerNoob.isGhostInvis = false; playerNoob.isRagdolled = false; playerNoob.rotation.set(0, 0, 0); playerNoob.isInvulnerable = false; playerNoob.isUndetectable = false; playerNoob.hallucinationLvl = 0; playerNoob.parts.fireMesh.visible = false; updatePlayerBarsUI(); playerNoob.position.set((Math.random() - 0.5) * 18, 0, (Math.random() - 0.5) * 18); rebuildPlayerNoobMesh(); }
   else { playerNoob.alive = false; playerNoob.visible = false; playerNoob.position.set(0, LOBBY_FLOOR_Y + 1.2, 14); }
   buildRoundRoster({ aiKiller: aiKillerFlag }); spawnNoliFakeGenerators();
 
@@ -3084,7 +3433,7 @@ function startNewRound(netCfg) {
 function endRoundToLobby(killerWon) {
   if (playMode === "MULTIPLAYER" && isHost) netBroadcast({ type: "END_ROUND", killerWon: !!killerWon });
   clearRoundTimers(); closePuzzle(); closeNPCModal(); closeLoadout(); closeF3X(); clearObservantVisuals(); clearAllEffects(); stopAndResetAllAudio(); stopEmote(playerNoob); exitFreecam();
-  document.getElementById("blind-overlay").style.display = "none";
+  document.getElementById("blind-overlay").style.display = "none"; document.getElementById("corrupt-overlay").style.display = "none";
   fakeGenerators.forEach(function(fg){ scene.remove(fg.group); }); fakeGenerators.length = 0;
   function finalizeLobby() {
     gameState = "LOBBY"; timerSeconds = (playMode === "MULTIPLAYER" && isHost && peerConns.length === 0) ? 999 : 40;
@@ -3128,8 +3477,12 @@ setInterval(function(){
       safeTimeout(function(){ b.style.display = "none"; }, 5500);
     } else if (!isDoubleTrouble && al.length === 1 && !lmsTriggered) {
       lmsTriggered = true; const ls = al[0], b = document.getElementById("lms-banner");
+      const isNoobLast = (!ls.is007 && !ls.isShed && !ls.isG1337 && !ls.isBm && (!ls.isRemotePeer || ls.survChar === "NOOB"));
+      const isPartyNoobLast = (ls === playerNoob && survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY") || (ls.isRemotePeer && ls.survChar === "NOOB" && ls.survSkin === "PARTY");
       if (ls.is007 && killerType === "c00lkidd") { lmsMode = "PLEAD"; timerSeconds = 90; b.innerText = "PLEAD\n(FATHER & SON)"; b.style.color = "#fff"; }
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
+      else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 90; b.innerText = "REMORSE\n(ABOUT US)"; b.style.color = "#f472b6"; }
+      else if (killerType === "Guest 666" && isNoobLast) { lmsMode = "DEAD_RINGER"; timerSeconds = 90; b.innerText = "DEAD RINGER"; b.style.color = "#ef4444"; }
       else { lmsMode = "NORMAL"; timerSeconds = 75; b.innerText = "LAST MAN STANDING!"; b.style.color = "#f00"; }
       b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500);
     }
@@ -3192,13 +3545,266 @@ window.addEventListener("keyup", function(e){
   if (e.code === "KeyQ") onSkill1Up();
 });
 
-function useSkill1() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliVoidRush(activeKillers[0]); else if (killerType === "1x1x1x1") use1xMassInfection(activeKillers[0]); else killerWalkspeedOverride(activeKillers[0]); } else if (survivorChar === "007n7") use007Clone(); else if (survivorChar === "SHEDLETSKY") useShedSlash(); else if (survivorChar === "GUEST1337") useGuestBlock(); else useBurger(); }
-function useSkill2() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliNova(activeKillers[0]); else if (killerType === "1x1x1x1") use1xEntanglement(activeKillers[0]); else killerCorruptNature(activeKillers[0]); } else if (survivorChar === "007n7") use007C00lgui(); else if (survivorChar === "SHEDLETSKY") useShedChicken(); else if (survivorChar === "GUEST1337") useGuestCharge(); else useSlate(); }
-function useSkill3() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliObservant(activeKillers[0]); else if (killerType === "1x1x1x1") use1xUnstableEye(activeKillers[0]); else killerPizzaDelivery(activeKillers[0]); } else if (survivorChar === "007n7") use007Inject(); else if (survivorChar === "GUEST1337") useGuestPunch(); else if (survivorChar === "NOOB") useCola(); }
-function useSkill4() { if (playerRole === "KILLER" && killerType === "1x1x1x1") use1xRejuvenate(activeKillers[0]); }
-function useBasicAttack() { if (playerRole === "KILLER") { if (killerType === "Noli") useNoliStab(activeKillers[0]); else if (killerType === "1x1x1x1") use1xSlash(activeKillers[0]); else killerTagM1(activeKillers[0]); } }
+function useSkill1() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliVoidRush(activeKillers[0]); else if (killerType === "1x1x1x1") use1xMassInfection(activeKillers[0]); else if (killerType === "Guest 666") useG666RushDash(activeKillers[0], false); else killerWalkspeedOverride(activeKillers[0]); } else if (survivorChar === "007n7") use007Clone(); else if (survivorChar === "SHEDLETSKY") useShedSlash(); else if (survivorChar === "GUEST1337") useGuestBlock(); else if (survivorChar === "BUILDERMAN") useBuildermanSentry(); else useBurger(); }
+function useSkill2() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliNova(activeKillers[0]); else if (killerType === "1x1x1x1") use1xEntanglement(activeKillers[0]); else if (killerType === "Guest 666") useG666Teleport666(activeKillers[0], false); else killerCorruptNature(activeKillers[0]); } else if (survivorChar === "007n7") use007C00lgui(); else if (survivorChar === "SHEDLETSKY") useShedChicken(); else if (survivorChar === "GUEST1337") useGuestCharge(); else if (survivorChar === "BUILDERMAN") useBuildermanDispenser(); else useSlate(); }
+function useSkill3() { if (isHelpless && playerRole === "SURVIVOR") return; if (playerRole === "KILLER") { if (killerType === "Noli") useNoliObservant(activeKillers[0]); else if (killerType === "1x1x1x1") use1xUnstableEye(activeKillers[0]); else if (killerType === "Guest 666") useG666CorruptionManeuver(activeKillers[0]); else killerPizzaDelivery(activeKillers[0]); } else if (survivorChar === "007n7") use007Inject(); else if (survivorChar === "GUEST1337") useGuestPunch(); else if (survivorChar === "BUILDERMAN") useBuildermanCarry(); else if (survivorChar === "NOOB") useCola(); }
+function useSkill4() { if (playerRole === "KILLER") { if (killerType === "1x1x1x1") use1xRejuvenate(activeKillers[0]); else if (killerType === "Guest 666") useG666Entity(activeKillers[0]); } }
+function useBasicAttack() { if (playerRole === "KILLER") { if (killerType === "Noli") useNoliStab(activeKillers[0]); else if (killerType === "1x1x1x1") use1xSlash(activeKillers[0]); else if (killerType === "Guest 666") useG666Slash(activeKillers[0]); else killerTagM1(activeKillers[0]); } }
+  // =======================================================
+// BUILDERMAN: SENTRY, DISPENSER & CARRY
+// =======================================================
+function createSentryMesh() {
+  const g = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }), redM = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.0, 0.6, 6), iron); base.position.y = 0.3;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.5, 8), iron); pole.position.y = 1.25;
+  const head = new THREE.Group(); head.position.y = 2.2;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.6), redM);
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.2, 8), iron); b1.rotation.x = Math.PI / 2; b1.position.set(-0.3, 0, -1.1);
+  const b2 = b1.clone(); b2.position.x = 0.3;
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.2), new THREE.MeshBasicMaterial({ color: 0xef4444 })); eye.position.set(0, 0.35, -0.82);
+  head.add(box, b1, b2, eye); g.add(base, pole, head); g.headPart = head;
+  return g;
+}
+function createDispenserMesh() {
+  const g = new THREE.Group(), iron = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 }), teal = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 });
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, 2.3, 10), iron); ped.position.y = 1.15;
+  const tank = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.2), teal); tank.position.y = 2.6;
+  const topOrb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: 0x4ade80 })); topOrb.position.y = 3.55;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(10.5, 11.0, 32), new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.35 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08;
+  g.add(ped, tank, topOrb, ring); g.healRing = ring; return g;
+}
+function stopStructureAmbIfEmpty() {
+  if (!activeSentries.some(function(s){ return !s.destroyed && !s.isCarried; }) && sfx.bmSentryAmb && !sfx.bmSentryAmb.paused) sfx.bmSentryAmb.pause();
+  if (!activeDispensers.some(function(d){ return !d.destroyed && !d.isCarried; }) && sfx.bmDispAmb && !sfx.bmDispAmb.paused) sfx.bmDispAmb.pause();
+}
+function destroyBuildermanStructure(b, silent) {
+  if (!b || b.destroyed) return;
+  b.destroyed = true; scene.remove(b.group);
+  if (bmCarriedBuilding === b) { bmCarriedBuilding = null; resetCharPose(playerNoob); updateSkillButtonsForRole(); }
+  if (b.kind === "SENTRY") {
+    const ix = activeSentries.indexOf(b); if (ix > -1) activeSentries.splice(ix, 1);
+    if (!silent) { playSFXWithFallback(sfx.bmSentryDest, function(){ playSynthTone(100, 0.35, "sawtooth", 0.2); }); showToast("Sentry Hancur! (35s CD)", "#f44"); }
+    if (b.owner === playerNoob) { cdQ = true; animateCD("cd-q", 35, function(){ cdQ = false; }); }
+  } else {
+    const ix = activeDispensers.indexOf(b); if (ix > -1) activeDispensers.splice(ix, 1);
+    if (!silent) { playSFXWithFallback(sfx.bmDispDest, function(){ playSynthTone(120, 0.35, "sawtooth", 0.2); }); showToast("Dispenser Hancur! (30s CD)", "#f44"); }
+    if (b.owner === playerNoob) { cdE = true; animateCD("cd-e", 30, function(){ cdE = false; }); }
+  }
+  stopStructureAmbIfEmpty();
+}
+function damageBuildermanStructuresAt(k, len, dmg) {
+  activeSentries.concat(activeDispensers).forEach(function(b){
+    if (b.destroyed || b.isCarried) return;
+    if (k.position.distanceTo(b.group.position) <= len + 1.5) {
+      b.hp -= dmg;
+      if (b.hp <= 0) destroyBuildermanStructure(b, false);
+      else showToast(b.kind + " Diserang! (HP: " + Math.ceil(b.hp) + ")", "#f59e0b");
+    }
+  });
+}
+function cancelBuildermanConstruction() {
+  if (!bmIsBuilding) return;
+  const kind = bmIsBuilding; bmIsBuilding = null;
+  if (bmBuildingPreview) { scene.remove(bmBuildingPreview); bmBuildingPreview = null; }
+  resetCharPose(playerNoob);
+  if (kind === "SENTRY") { playSFXWithFallback(sfx.bmSentryDest, null); cdQ = true; animateCD("cd-q", 35, function(){ cdQ = false; }); }
+  else { playSFXWithFallback(sfx.bmDispDest, null); cdE = true; animateCD("cd-e", 30, function(){ cdE = false; }); }
+  showToast("Pembangunan " + kind + " Gagal (Diserang)!", "#ef4444");
+}
+function useBuildermanSentry() {
+  if (cdQ || bmIsBuilding || bmCarriedBuilding || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
+  const myS = activeSentries.find(function(s){ return s.owner === playerNoob; });
+  if (myS && Date.now() - myS.lastTargetTime < 10000) { showToast("Sentry baru menembak Killer (<10s)!", "#f44"); return; }
+  const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
+  const pos = playerNoob.position.clone().addScaledVector(fwd, 3.2); pos.y = 0;
+  if (activeSentries.some(function(s){ return s !== myS && pos.distanceTo(s.group.position) < 28; })) { showToast("Terlalu dekat dengan Sentry lain!", "#f44"); return; }
+  if (myS) destroyBuildermanStructure(myS, true);
+  bmIsBuilding = "SENTRY"; playSFXWithFallback(sfx.bmSentryBuild, function(){ playSynthTone(320, 0.25, "square", 0.14); });
+  bmBuildingPreview = createSentryMesh(); bmBuildingPreview.position.copy(pos); bmBuildingPreview.scale.set(0.7, 0.7, 0.7); scene.add(bmBuildingPreview); tempObjects.push(bmBuildingPreview);
+  showToast("Membangun Sentry (6 detik)...", "#fbbf24");
+  safeTimeout(function(){
+    if (bmIsBuilding !== "SENTRY") return;
+    bmIsBuilding = null; scene.remove(bmBuildingPreview); bmBuildingPreview = null; resetCharPose(playerNoob);
+    const m = createSentryMesh(); m.position.copy(pos); scene.add(m); tempObjects.push(m);
+    const b = { kind: "SENTRY", group: m, owner: playerNoob, hp: 30, maxHp: 30, lastTargetTime: 0, fireCd: 0, active: true, isCarried: false, destroyed: false, detectedLock: false };
+    activeSentries.push(b); playSFX(sfx.bmSentryAmb); showToast("Sentry Aktif!", "#4ade80");
+  }, 6000);
+}
+function useBuildermanDispenser() {
+  if (cdE || bmIsBuilding || bmCarriedBuilding || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
+  const myD = activeDispensers.find(function(d){ return d.owner === playerNoob; });
+  if (myD && Date.now() - myD.lastHealTime < 10000) { showToast("Dispenser baru menyembuhkan teman (<10s)!", "#f44"); return; }
+  const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
+  const pos = playerNoob.position.clone().addScaledVector(fwd, 3.2); pos.y = 0;
+  if (activeDispensers.some(function(d){ return d !== myD && pos.distanceTo(d.group.position) < 16; })) { showToast("Terlalu dekat dengan Dispenser lain!", "#f44"); return; }
+  if (myD) destroyBuildermanStructure(myD, true);
+  bmIsBuilding = "DISPENSER"; playSFXWithFallback(sfx.bmDispBuild, function(){ playSynthTone(360, 0.25, "triangle", 0.14); });
+  bmBuildingPreview = createDispenserMesh(); bmBuildingPreview.position.copy(pos); bmBuildingPreview.scale.set(0.7, 0.7, 0.7); scene.add(bmBuildingPreview); tempObjects.push(bmBuildingPreview);
+  showToast("Membangun Dispenser (6 detik)...", "#4ade80");
+  safeTimeout(function(){
+    if (bmIsBuilding !== "DISPENSER") return;
+    bmIsBuilding = null; scene.remove(bmBuildingPreview); bmBuildingPreview = null; resetCharPose(playerNoob);
+    const m = createDispenserMesh(); m.position.copy(pos); scene.add(m); tempObjects.push(m);
+    const b = { kind: "DISPENSER", group: m, owner: playerNoob, hp: 15, maxHp: 15, lastHealTime: 0, healTick: 0, active: true, isCarried: false, destroyed: false };
+    activeDispensers.push(b); playSFX(sfx.bmDispAmb); showToast("Dispenser Aktif (+1 HP/s)!", "#4ade80");
+  }, 6000);
+}
+function useBuildermanCarry() {
+  if (bmIsBuilding || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
+  if (bmCarriedBuilding) {
+    const b = bmCarriedBuilding; bmCarriedBuilding = null; b.isCarried = false; b.active = false;
+    const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
+    b.group.position.copy(playerNoob.position).addScaledVector(fwd, 3.0); b.group.position.y = 0;
+    if (b.group.healRing) b.group.healRing.visible = true;
+    resetCharPose(playerNoob); updateSkillButtonsForRole();
+    showToast(b.kind + " Diletakkan (Aktif dalam 1.2s)...", "#fbbf24");
+    safeTimeout(function(){ if (!b.destroyed && !b.isCarried) { b.active = true; if (b.kind === "SENTRY") playSFX(sfx.bmSentryAmb); else playSFX(sfx.bmDispAmb); } }, 1200);
+    return;
+  }
+  const near = activeSentries.concat(activeDispensers).find(function(b){ return !b.destroyed && !b.isCarried && b.owner === playerNoob && b.group.position.distanceTo(playerNoob.position) < 6.5; });
+  if (!near) { showToast("Berdirilah di dekat Sentry/Dispenser untuk Carry!", "#f44"); return; }
+  bmCarriedBuilding = near; near.isCarried = true; near.active = false;
+  if (near.group.healRing) near.group.healRing.visible = false;
+  stopStructureAmbIfEmpty();
+  playSFXWithFallback(sfx.bmCarry, function(){ playSynthTone(420, 0.14, "sine", 0.16); });
+  updateSkillButtonsForRole(); showToast("Menggendong " + near.kind + " (-10% Speed, Tekan [R] untuk taruh)", "#fbbf24");
+}
 
-// GUEST 1337 SKILLS + MP3 SFX
+// =======================================================
+// GUEST 666 (SIXER): CORRUPT, RUSH DASH, 666, CORRUPTION MANEUVER, 666_ENTITY
+// =======================================================
+function applyCorrupt(target, lvl, durSec) {
+  if (!target || target.isInvulnerable || !target.alive || target.isRemotePeer) return;
+  if (target === playerNoob && playerRole === "SURVIVOR") {
+    addStatusEffect("corrupt", "CORRUPT " + lvl, "#ef1122", durSec);
+    document.getElementById("corrupt-overlay").style.display = "block";
+  }
+  let t = 0;
+  const iv = safeInterval(function(){
+    t++;
+    if (t > durSec || !target.alive || target.isInvulnerable || gameState !== "INGAME") {
+      clearInterval(iv);
+      if (target === playerNoob) document.getElementById("corrupt-overlay").style.display = "none";
+      return;
+    }
+    target.hp = Math.max(1, target.hp - (lvl * 0.8));
+    if (target === playerNoob && playerRole === "SURVIVOR") updatePlayerBarsUI();
+  }, 1000);
+}
+function spawnG666BinaryBurst(pos, col) {
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 7, 10, 1, true), new THREE.MeshBasicMaterial({ color: col || 0xff1122, wireframe: true, transparent: true, opacity: 0.9 }));
+  ring.position.set(pos.x, 3.5, pos.z); scene.add(ring); tempObjects.push(ring);
+  safeTimeout(function(){ scene.remove(ring); }, 380);
+}
+function useG666Slash(k) {
+  const isP = (k === activeKillers[0] && playerRole === "KILLER");
+  if ((isP && cdM1) || k.state !== "IDLE" || gameState !== "INGAME") return;
+  if (isP) { cdM1 = true; animateCD("cd-m1", 1.8, function(){ cdM1 = false; }); }
+  playSFXWithFallback(sfx.g666Slash, function(){ playSynthTone(150, 0.18, "sawtooth", 0.2); });
+  playKillerSlashAnim(k);
+  safeTimeout(function(){
+    damageBuildermanStructuresAt(k, 6.8, 22);
+    getAllTargetableSurvivors().forEach(function(s){
+      if (s.alive && checkHitbox(k, s, 6.8) && !s.isInvulnerable) deliverHitToTarget(s, 22, k, true);
+    });
+  }, 160);
+}
+function useG666RushDash(k, isEntity) {
+  const isP = (!isEntity && k === activeKillers[0] && playerRole === "KILLER");
+  if ((isP && cdQ) || k.state !== "IDLE" || gameState !== "INGAME") return;
+  if (isP) { cdQ = true; animateCD("cd-q", 25, function(){ cdQ = false; }); }
+  playSFXWithFallback(sfx.g666Dash, function(){ playSynthTone(240, 0.35, "sawtooth", 0.18); });
+  k.state = "G666_RUSH"; k.dashT = 46; k.g666IsEntity = !!isEntity;
+  k.parts.torso.rotation.x = 0.35; k.parts.lArm.rotation.set(1.85, 0, 0.2);
+}
+function useG666Teleport666(k, isEntity) {
+  const isP = (!isEntity && k === activeKillers[0] && playerRole === "KILLER");
+  if ((isP && cdE) || k.state !== "IDLE" || gameState !== "INGAME") return;
+  const targets = getAllTargetableSurvivors().filter(function(s){ return s.alive && !s.isUndetectable; });
+  if (targets.length === 0) return;
+  if (isP) { cdE = true; animateCD("cd-e", 45, function(){ cdE = false; }); }
+  let fur = targets[0], maxD = -1;
+  targets.forEach(function(t){ const d = k.position.distanceTo(t.position); if (d > maxD) { maxD = d; fur = t; } });
+  k.state = "CASTING";
+  spawnG666BinaryBurst(k.position, 0xff1122);
+  playSFXWithFallback(sfx.g666Tp, function(){ playSynthTone(680, 0.35, "square", 0.18); });
+  const nx = fur.position.x, nz = fur.position.z + 3.0;
+  if (canMoveTo(nx, nz)) k.position.set(nx, 0, nz); else k.position.set(fur.position.x, 0, fur.position.z);
+  k.lookAt(fur.position.x, 0, fur.position.z); k.rotation.y += Math.PI;
+  spawnG666BinaryBurst(k.position, 0xff0000);
+  if (fur === playerNoob) showToast("⚠ GUEST 666 TELEPORT KE KAMU! ⚠", "#ef4444");
+  const dmgEach = isEntity ? 7.5 : 15;
+  safeTimeout(function(){
+    if (gameState !== "INGAME" || k.state === "STUNNED") return;
+    playSFXWithFallback(sfx.g666Stab3, function(){ playSynthTone(165, 0.25, "sawtooth", 0.22); });
+    let stabs = 0;
+    const iv = safeInterval(function(){
+      if (gameState !== "INGAME" || k.state === "STUNNED" || !fur.alive) {
+        clearInterval(iv); if (k.state === "CASTING") { k.state = "IDLE"; resetCharPose(k); } return;
+      }
+      stabs++;
+      k.parts.lArm.rotation.set(stabs % 2 === 0 ? 2.2 : 1.7, 0, 0.3);
+      spawnVisualHitbox(k, 6.5, 0xff1122);
+      if (k.position.distanceTo(fur.position) < 9.5 && !fur.isInvulnerable) {
+        deliverHitToTarget(fur, dmgEach, k, false);
+        if (stabs === 1) applyCorrupt(fur, 3, 5);
+        if (!fur.alive || fur.hp <= 0) {
+          getAllTargetableSurvivors().forEach(function(s){ if (s.alive && !s.isRemotePeer) applyHighlight(s, 10); });
+          showToast("TARGET TEWAS! SEMUA SURVIVOR TER-HIGHLIGHT!", "#ef4444");
+        }
+      }
+      if (stabs >= 3) {
+        clearInterval(iv);
+        safeTimeout(function(){ if (k.state === "CASTING") { k.state = "IDLE"; resetCharPose(k); } }, 220);
+      }
+    }, 260);
+  }, 420);
+}
+function useG666CorruptionManeuver(k) {
+  const isP = (k === activeKillers[0] && playerRole === "KILLER");
+  if ((isP && cdR) || k.state !== "IDLE" || gameState !== "INGAME") return;
+  if (isP) { cdR = true; animateCD("cd-r", 30, function(){ cdR = false; }); }
+  playSFXWithFallback(sfx.g666CorruptCast, function(){ playSynthTone(190, 0.35, "square", 0.16); });
+  k.state = "CASTING"; k.parts.lArm.rotation.set(1.6, 0, 0.2);
+  const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y);
+  for (let i = 1; i <= 5; i++) {
+    const px = k.position.x + fwd.x * (i * 4.2), pz = k.position.z + fwd.z * (i * 4.2);
+    if (!canMoveTo(px, pz)) break;
+    const pool = new THREE.Group();
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, 0.16, 10), new THREE.MeshBasicMaterial({ color: 0x090204 }));
+    const rim = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.25, 10), new THREE.MeshBasicMaterial({ color: 0xff1122, side: THREE.DoubleSide }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = 0.1;
+    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.9), new THREE.MeshBasicMaterial({ color: 0xcc0c0c, wireframe: true }));
+    spk.position.y = 0.25; pool.add(pad, rim, spk); pool.position.set(px, 0.05, pz);
+    scene.add(pool); tempObjects.push(pool);
+    const trap = { mesh: pool, owner: k, life: 1500, active: true };
+    digitalCorrupts.push(trap);
+  }
+  showToast("CORRUPTION MANEUVER! (5 Digital Corrupt)", "#ef4444");
+  safeTimeout(function(){ if (k.state === "CASTING") { k.state = "IDLE"; resetCharPose(k); } }, 450);
+}
+function useG666Entity(k) {
+  const isP = (k === activeKillers[0] && playerRole === "KILLER");
+  if ((isP && cdT) || k.state !== "IDLE" || gameState !== "INGAME") return;
+  if (entityClones.length >= 1) { if (isP) showToast("666_Entity sudah aktif!", "#f44"); return; }
+  if (isP) { cdT = true; animateCD("cd-t", 55, function(){ cdT = false; }); }
+  playSFXWithFallback(sfx.g666EntitySpawn, function(){ playSynthTone(110, 0.7, "sawtooth", 0.22); });
+  const ent = createR6("guest666");
+  ent.kType = "Guest 666"; ent.state = "IDLE"; ent.dashT = 0; ent.abT = 0; ent.speedMult = 1; ent.g666IsEntity = true;
+  ent.position.set(k.position.x + 3.5, 0, k.position.z);
+  ent.add(new THREE.PointLight(0xff1122, 2.5, 18));
+  [ent.parts.torso, ent.parts.head, ent.parts.lArm, ent.parts.rArm, ent.parts.lLeg, ent.parts.rLeg].forEach(function(p){ setPartOp(p, 0.82); });
+  scene.add(ent); entityClones.push(ent); tempObjects.push(ent);
+  spawnG666BinaryBurst(ent.position, 0xff1122);
+  showToast("666_ENTITY DIPANGGIL (45 DETIK)!", "#ef4444");
+  safeTimeout(function(){
+    const ix = entityClones.indexOf(ent); if (ix > -1) entityClones.splice(ix, 1);
+    scene.remove(ent);
+  }, 45000);
+}
+
+// GUEST 1337 SKILLS
 function stopGuestChargeAmb() { if (sfx.guestChargeAmb && !sfx.guestChargeAmb.paused) { sfx.guestChargeAmb.pause(); sfx.guestChargeAmb.currentTime = 0; } }
 function useGuestBlock() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
@@ -3257,6 +3863,7 @@ function useGuestPunch() {
     safeTimeout(function(){ playerNoob.isAttackAnim = false; resetCharPose(playerNoob); }, 280);
   }, windupMs);
 }
+
 // SHEDLETSKY SKILLS
 function useShedSlash() {
   if (cdQ || isDrinkingOrEating || isUsingMedkit || isPlayerDead || gameState !== "INGAME") return;
@@ -3350,6 +3957,7 @@ function useCola() {
 function use1xSlash(k) {
   if (cdM1 || k.state !== "IDLE" || gameState !== "INGAME") return; cdM1 = true; animateCD("cd-m1", 1.75, function(){ cdM1 = false; }); playKillerSlashAnim(k);
   safeTimeout(function(){
+    damageBuildermanStructuresAt(k, 7.5, 20);
     for (let i = zombies.length - 1; i >= 0; i--) { if (checkHitbox(k, zombies[i], 7.5)) { scene.remove(zombies[i]); zombies.splice(i, 1); k.speedMult = 1.35; addStatusEffect("kspeed", "SPEED I", "#0fc", 7); safeTimeout(function(){ k.speedMult = 1; }, 7000); } }
     getAllTargetableSurvivors().forEach(function(s){ if (s.alive && checkHitbox(k, s, 7.5) && !s.isInvulnerable) { applyGlitched(s, 5); applyPoison(s, 1, 5); deliverHitToTarget(s, 20, k, true); } });
   }, 250);
@@ -3393,7 +4001,7 @@ function use1xRejuvenate(k) {
 
 function killerTagM1(k) {
   if (cdM1 || k.state !== "IDLE" || gameState !== "INGAME") return; cdM1 = true; animateCD("cd-m1", 2, function(){ cdM1 = false; }); playKillerSlashAnim(k);
-  safeTimeout(function(){ getAllTargetableSurvivors().forEach(function(s){ if (s.alive && checkHitbox(k, s, 5.5) && !s.isInvulnerable) deliverHitToTarget(s, 26.5, k, true); }); }, 120);
+  safeTimeout(function(){ damageBuildermanStructuresAt(k, 5.5, 26.5); getAllTargetableSurvivors().forEach(function(s){ if (s.alive && checkHitbox(k, s, 5.5) && !s.isInvulnerable) deliverHitToTarget(s, 26.5, k, true); }); }, 120);
 }
 function killerWalkspeedOverride(k) { if (cdQ || k.state !== "IDLE" || gameState !== "INGAME") return; cdQ = true; animateCD("cd-q", 20, function(){ cdQ = false; }); triggerWalkspeedOverride(k); }
 function killerCorruptNature(k) { if (cdE || k.state !== "IDLE" || gameState !== "INGAME") return; cdE = true; animateCD("cd-e", 12, function(){ cdE = false; }); const f = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y); triggerCorruptNature(k, { position: k.position.clone().addScaledVector(f, 20) }); }
@@ -3425,7 +4033,7 @@ function checkHitbox(k, t, len) { if (len === undefined) len = 5.5; const r = t.
 function animateWalkingLimbs(g, s) {
   if (g.isRagdolled) return;
   g.walkCycle += s;
-  if (!g.isAttackAnim && !g.isSlamming && !g.isBlocking) { g.parts.lArm.rotation.x = Math.sin(g.walkCycle) * 0.7; g.parts.rArm.rotation.x = -Math.sin(g.walkCycle) * 0.7; }
+  if (!g.isAttackAnim && !g.isSlamming && !g.isBlocking && !(g === playerNoob && (bmCarriedBuilding || bmIsBuilding))) { g.parts.lArm.rotation.x = Math.sin(g.walkCycle) * 0.7; g.parts.rArm.rotation.x = -Math.sin(g.walkCycle) * 0.7; }
   g.parts.lLeg.rotation.x = -Math.sin(g.walkCycle) * 0.7; g.parts.rLeg.rotation.x = Math.sin(g.walkCycle) * 0.7;
 }
 function moveAISmart(e, dx, dz, spd) {
@@ -3434,6 +4042,28 @@ function moveAISmart(e, dx, dz, spd) {
     const baseAng = Math.atan2(dz, dx), offsets = [0.7, -0.7, 1.35, -1.35, 2.1, -2.1];
     for (let i = 0; i < offsets.length; i++) { const a = baseAng + offsets[i]; if (canMoveTo(e.position.x + Math.cos(a) * spd, e.position.z + Math.sin(a) * spd)) { moveWithCollision(e, Math.cos(a) * spd, Math.sin(a) * spd); break; } }
   }
+}
+
+function handleG666RushTick(k, allSurvs) {
+  k.dashT--;
+  const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
+  moveWithCollision(k, fwd.x * 1.12, fwd.z * 1.12); animateWalkingLimbs(k, 0.36);
+  if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.12) {
+    k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18); return;
+  }
+  const dmg = k.g666IsEntity ? 15 : 30;
+  damageBuildermanStructuresAt(k, 5.5, dmg);
+  for (let i = 0; i < allSurvs.length; i++) {
+    const s = allSurvs[i];
+    if (s.alive && checkHitbox(k, s, 6.2) && !s.isInvulnerable) {
+      playSFXWithFallback(sfx.g666Slash, function(){ playSynthTone(150, 0.2, "sawtooth", 0.22); });
+      applyCorrupt(s, 2, 10);
+      deliverHitToTarget(s, dmg, k, false);
+      if (k.state !== "KILLING") { k.state = "IDLE"; resetCharPose(k); }
+      return;
+    }
+  }
+  if (k.dashT <= 0 && k.state === "G666_RUSH") { k.state = "IDLE"; resetCharPose(k); }
 }
 
 function handleNoliVoidRushTick(k, allSurvs, isPC) {
@@ -3577,13 +4207,12 @@ function animate() {
   }
 
   const cc = (playerRole === "KILLER" && activeKillers[0]) ? activeKillers[0] : playerNoob;
-   if (guestChargeTimer > 0 && playerRole === "SURVIVOR" && !isPlayerDead) {
+  if (guestChargeTimer > 0 && playerRole === "SURVIVOR" && !isPlayerDead) {
     guestChargeTimer--; guestChargeElapsed++;
     if (keys["KeyA"]) camYaw += 0.04;
     if (keys["KeyD"]) camYaw -= 0.04;
     const cDiff = ((camYaw - playerNoob.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     playerNoob.rotation.y += Math.max(-0.085, Math.min(0.085, cDiff));
-    playerNoob.parts.torso.rotation.x = 0.38; playerNoob.parts.rArm.rotation.x = 1.4;
     playerNoob.parts.torso.rotation.x = 0.38; playerNoob.parts.rArm.rotation.x = 1.4;
     const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
     const ox = playerNoob.position.x, oz = playerNoob.position.z;
@@ -3601,7 +4230,7 @@ function animate() {
           moveWithCollision(k, dir.x * kb, dir.z * kb);
           hasResistance = true; addStatusEffect("res", "RESISTANCE III", "#38bdf8", 1); safeTimeout(function(){ hasResistance = false; }, 500);
           playSFXWithFallback(sfx.guestChargeHit, function(){ playSynthTone(160, 0.2, "square", 0.2); });
-          showToast("CHARGE HIT! (5 DMG + KNOCKBACK)", "#38bdf8");
+          showToast("CHARGE HIT! (KNOCKBACK)", "#38bdf8");
           break;
         }
       }
@@ -3615,12 +4244,18 @@ function animate() {
     }
   }
 
-  const cm = (!isFreecam && gameState === "INGAME" && (!isPlayerDead || playerRole === "KILLER") && !isCastingC00lgui && !activeGen && !isRooted && !cc.isRagdolled && guestChargeTimer <= 0);
+  const cm = (!isFreecam && gameState === "INGAME" && (!isPlayerDead || playerRole === "KILLER") && !isCastingC00lgui && !activeGen && !isRooted && !cc.isRagdolled && guestChargeTimer <= 0 && !bmIsBuilding);
   if (cm && playerRole === "KILLER" && cc.state === "RUSH_WINDUP") cc.rotation.y = camYaw;
   if (cm && !(playerRole === "KILLER" && cc.state !== "IDLE" && cc.state !== "OBSERVANT")) {
     let sp = (playerRole === "KILLER" ? 0.25 * cc.speedMult : 0.23 * speedBoostMultiplier);
-    if (playerRole === "SURVIVOR") { if (playerNoob.isInvulnerable) sp *= 0.45; else if (isDrinkingOrEating || isUsingMedkit) sp *= 0.35; else if (hasSlowness) sp *= 0.65; else if (hasResistance && !guestBlockActive) sp *= 0.25; }
-    if (isSprinting && stamina > 0 && !isDrinkingOrEating && !isUsingMedkit && !playerNoob.isInvulnerable && !(playerRole === "KILLER" && cc.state === "OBSERVANT")) { sp *= 1.6; stamina = Math.max(0, stamina - 0.4); }
+    if (playerRole === "SURVIVOR") {
+      if (playerNoob.isInvulnerable) sp *= 0.45;
+      else if (isDrinkingOrEating || isUsingMedkit) sp *= 0.35;
+      else if (hasSlowness) sp *= 0.65;
+      else if (hasResistance && !guestBlockActive) sp *= 0.25;
+      if (bmCarriedBuilding) sp *= 0.9;
+    }
+    if (isSprinting && stamina > 0 && !isDrinkingOrEating && !isUsingMedkit && !playerNoob.isInvulnerable && !bmCarriedBuilding && !(playerRole === "KILLER" && cc.state === "OBSERVANT")) { sp *= 1.6; stamina = Math.max(0, stamina - 0.4); }
     else stamina = Math.min(100, stamina + 0.25);
     updatePlayerBarsUI();
     let mx = 0, mz = 0; if (keys["KeyW"]) mz--; if (keys["KeyS"]) mz++; if (keys["KeyA"]) mx--; if (keys["KeyD"]) mx++;
@@ -3628,7 +4263,7 @@ function animate() {
       stopEmote(cc);
       const a = Math.atan2(mx, mz), dx = Math.sin(camYaw + a) * sp, dz = Math.cos(camYaw + a) * sp;
       updateCharacterMovementYaw(cc, dx, dz); moveWithCollision(cc, dx, dz); animateWalkingLimbs(cc, 0.22);
-    } else if (!isDrinkingOrEating && !isUsingMedkit && !cc.isAttackAnim && !cc.isSlamming && !cc.isBlocking) {
+    } else if (!isDrinkingOrEating && !isUsingMedkit && !cc.isAttackAnim && !cc.isSlamming && !cc.isBlocking && !bmCarriedBuilding) {
       if (isShiftlock) cc.rotation.y = camYaw;
       if (activeEmote) { emotePhase++; applyEmotePose(cc, activeEmote, emotePhase); }
       else resetCharPose(cc);
@@ -3637,7 +4272,19 @@ function animate() {
     if (isShiftlock) cc.rotation.y = camYaw;
   }
 
-  const targetFov = (!isFreecam && playerRole === "KILLER" && cc.state === "VOID_RUSHING") ? 86 : 75;
+  if (bmIsBuilding && playerRole === "SURVIVOR" && !isPlayerDead) {
+    playerNoob.parts.rArm.rotation.set(1.8 + Math.sin(Date.now() * 0.025) * 0.5, 0, -0.2);
+    playerNoob.parts.lArm.rotation.set(1.4, 0, 0.2);
+  }
+  if (bmCarriedBuilding && !bmCarriedBuilding.destroyed && playerRole === "SURVIVOR" && !isPlayerDead) {
+    const fwdC = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerNoob.rotation.y);
+    bmCarriedBuilding.group.position.copy(playerNoob.position).addScaledVector(fwdC, 1.9);
+    bmCarriedBuilding.group.position.y = 2.6;
+    bmCarriedBuilding.group.rotation.y = playerNoob.rotation.y;
+    playerNoob.parts.rArm.rotation.set(1.6, 0, -0.25); playerNoob.parts.lArm.rotation.set(1.6, 0, 0.25);
+  }
+
+  const targetFov = (!isFreecam && playerRole === "KILLER" && (cc.state === "VOID_RUSHING" || cc.state === "G666_RUSH")) ? 86 : 75;
   if (Math.abs(camera.fov - targetFov) > 0.2) { camera.fov += (targetFov - camera.fov) * 0.15; camera.updateProjectionMatrix(); }
 
   if (gameState === "INGAME" && playerRole === "SURVIVOR" && !isPlayerDead) {
@@ -3679,6 +4326,71 @@ function animate() {
     const allSurvivors = getAllTargetableSurvivors();
     const detectTargets = allSurvivors.filter(function(t){ return !t.isUndetectable; });
 
+    // SENTRY, DISPENSER & DIGITAL CORRUPT TICK
+    const totalBmAlive = (playerRole === "SURVIVOR" && survivorChar === "BUILDERMAN" && !isPlayerDead ? 1 : 0) + aiSurvivors.filter(function(a){ return a.alive && a.isBm; }).length;
+    const sentryRange = Math.max(8, 34 * Math.pow(0.84, Math.max(0, activeSentries.length - 1)));
+    activeSentries.forEach(function(s){
+      if (s.destroyed || !s.active || s.isCarried) return;
+      if (s.fireCd > 0) s.fireCd--;
+      let tgtK = null, minD = sentryRange;
+      activeKillers.forEach(function(k){ const d = s.group.position.distanceTo(k.position); if (d <= minD) { minD = d; tgtK = k; } });
+      if (tgtK) {
+        if (!s.detectedLock) { s.detectedLock = true; playSFXWithFallback(sfx.bmSentryDet, function(){ playSynthTone(880, 0.12, "sine", 0.14); }); }
+        s.group.headPart.lookAt(tgtK.position.x, 2.2, tgtK.position.z); s.group.headPart.rotation.y += Math.PI;
+        if (s.fireCd <= 0) {
+          s.fireCd = 52; s.lastTargetTime = Date.now();
+          playSFXWithFallback(sfx.bmSentryFire, function(){ playSynthTone(640, 0.08, "square", 0.12); });
+          tgtK.speedMult = (totalBmAlive > 1) ? 0.8 : 0.65;
+          safeTimeout(function(){ if (tgtK) tgtK.speedMult = 1; }, 1000);
+        }
+      } else { s.detectedLock = false; s.group.headPart.rotation.y += 0.03; }
+    });
+    activeDispensers.forEach(function(d){
+      if (d.destroyed || !d.active || d.isCarried) return;
+      d.healTick++; if (d.group.healRing) d.group.healRing.rotation.z += 0.02;
+      if (d.healTick >= 60) {
+        d.healTick = 0;
+        allSurvivors.forEach(function(sv){
+          if (sv.alive && !sv.isRemotePeer && sv.position.distanceTo(d.group.position) <= 11.2) {
+            const maxH = (sv === playerNoob) ? getPlayerMaxHP() : 100;
+            if (sv.hp < maxH) { sv.hp = Math.min(maxH, sv.hp + 1); d.lastHealTime = Date.now(); if (sv === playerNoob) updatePlayerBarsUI(); }
+          }
+        });
+      }
+    });
+    for (let i = digitalCorrupts.length - 1; i >= 0; i--) {
+      const dc = digitalCorrupts[i]; dc.life--;
+      dc.mesh.children[2].rotation.y += 0.08;
+      let hitS = false;
+      for (let j = 0; j < allSurvivors.length; j++) {
+        const sv = allSurvivors[j];
+        if (sv.alive && sv.position.distanceTo(dc.mesh.position) < 2.6 && !sv.isInvulnerable) {
+          hitS = true;
+          playSFXWithFallback(sfx.g666CorruptHit, function(){ playSynthTone(135, 0.25, "sawtooth", 0.2); });
+          if (sv === playerNoob && playerRole === "SURVIVOR") { hasSlowness = true; addStatusEffect("slow", "SLOWNESS I", "#ef4444", 4); safeTimeout(function(){ hasSlowness = false; }, 4000); }
+          deliverHitToTarget(sv, 15, dc.owner, false);
+          break;
+        }
+      }
+      if (hitS || dc.life <= 0) { scene.remove(dc.mesh); digitalCorrupts.splice(i, 1); }
+    }
+
+    // 666_ENTITY CLONE TICK
+    entityClones.forEach(function(ent){
+      let ct = detectTargets[0] || allSurvivors[0], md = 9999;
+      detectTargets.forEach(function(t){ const d = t.position.distanceTo(ent.position); if (d < md) { md = d; ct = t; } });
+      if (!ct) return;
+      if (ent.state === "G666_RUSH") { handleG666RushTick(ent, allSurvivors); return; }
+      if (ent.state === "IDLE") {
+        ent.lookAt(ct.position.x, 0, ct.position.z); ent.rotation.y += Math.PI;
+        const ex = ct.position.x - ent.position.x, ez = ct.position.z - ent.position.z, ed = Math.sqrt(ex * ex + ez * ez);
+        if (ed > 3.5) { moveAISmart(ent, ex / ed, ez / ed, 0.24); animateWalkingLimbs(ent, 0.22); }
+        ent.abT++;
+        if (ent.abT === 220) useG666RushDash(ent, true);
+        if (ent.abT >= 500) { useG666Teleport666(ent, true); ent.abT = 0; }
+      }
+    });
+
     activeKillers.forEach(function(k, kIdx){
       let ct = detectTargets.find(function(t){ return t.isHighlighted; }) || null;
       if (!ct) { let md = 9999; detectTargets.forEach(function(t){ const d = t.position.distanceTo(k.position); if (d < md) { md = d; ct = t; } }); }
@@ -3688,30 +4400,39 @@ function animate() {
       const isPlayerControlling = (playerRole === "KILLER" && kIdx === 0);
 
       if (!isPlayerControlling && ct && k.state !== "KILLING" && k.state !== "STUNNED" && k.state !== "SLAMMING") {
-        if (k.state !== "SUMMONING" && k.state !== "CASTING" && k.state !== "OBSERVANT" && k.state !== "OBSERVANT_WINDUP") { k.lookAt(ct.position.x, 0, ct.position.z); k.rotation.y += Math.PI; }
+        if (k.state !== "SUMMONING" && k.state !== "CASTING" && k.state !== "OBSERVANT" && k.state !== "OBSERVANT_WINDUP" && k.state !== "G666_RUSH") { k.lookAt(ct.position.x, 0, ct.position.z); k.rotation.y += Math.PI; }
         if (k.state === "DASHING") {
           k.dashT--; const f = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
           moveWithCollision(k, f.x * 1.15, f.z * 1.15);
           if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.15) {
             k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18);
           } else {
+            damageBuildermanStructuresAt(k, 5.5, 32);
             allSurvivors.forEach(function(t){ if (t.alive && checkHitbox(k, t) && !t.isInvulnerable) { applyBurningToTarget(t, 8, k); deliverHitToTarget(t, 32, k); if (k.state !== "KILLING") k.state = "IDLE"; resetCharPose(k); } });
             if (k.dashT <= 0 && k.state === "DASHING") { k.state = "IDLE"; resetCharPose(k); }
           }
+        } else if (k.state === "G666_RUSH") {
+          handleG666RushTick(k, allSurvivors);
         } else if (k.state === "VOID_RUSHING") {
           handleNoliVoidRushTick(k, allSurvivors, false);
         } else if (k.state === "IDLE") {
           const kx = ct.position.x - k.position.x, kz = ct.position.z - k.position.z, kd = Math.sqrt(kx * kx + kz * kz);
           if (kd > 3.5) { moveAISmart(k, kx / kd, kz / kd, 0.25 * k.speedMult); animateWalkingLimbs(k, 0.22); }
-          const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : 5.5);
+          const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : (k.kType === "Guest 666" ? 6.8 : 5.5));
           const hitTarget = allSurvivors.find(function(s){ return s.alive && checkHitbox(k, s, hitLen); });
           if (k.atkCD <= 0 && hitTarget) {
-            k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : 110);
+            k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : 105);
             if (k.kType === "Noli") useNoliStab(k);
-            else { playKillerSlashAnim(k); safeTimeout(function(){ allSurvivors.forEach(function(s){ if (s.alive && checkHitbox(k, s, hitLen) && !s.isInvulnerable) { const dmg = k.kType === "1x1x1x1" ? 20 : 26.5; if (k.kType === "1x1x1x1") { applyGlitched(s, 5); applyPoison(s, 1, 5); } deliverHitToTarget(s, dmg, k, true); } }); }, 150); }
+            else if (k.kType === "Guest 666") useG666Slash(k);
+            else { playKillerSlashAnim(k); safeTimeout(function(){ damageBuildermanStructuresAt(k, hitLen, k.kType === "1x1x1x1" ? 20 : 26.5); allSurvivors.forEach(function(s){ if (s.alive && checkHitbox(k, s, hitLen) && !s.isInvulnerable) { const dmg = k.kType === "1x1x1x1" ? 20 : 26.5; if (k.kType === "1x1x1x1") { applyGlitched(s, 5); applyPoison(s, 1, 5); } deliverHitToTarget(s, dmg, k, true); } }); }, 150); }
           }
           k.abT++;
-          if (k.kType === "Noli") { if (k.abT === 380) useNoliVoidRush(k); if (k.abT === 760) useNoliNova(k); if (k.abT === 1160) { useNoliObservant(k); k.abT = 0; } }
+          if (k.kType === "Guest 666") {
+            if (k.abT === 360) useG666RushDash(k, false);
+            if (k.abT === 760) useG666Teleport666(k, false);
+            if (k.abT === 1120) useG666CorruptionManeuver(k);
+            if (k.abT >= 1480) { useG666Entity(k); k.abT = 0; }
+          } else if (k.kType === "Noli") { if (k.abT === 380) useNoliVoidRush(k); if (k.abT === 760) useNoliNova(k); if (k.abT === 1160) { useNoliObservant(k); k.abT = 0; } }
           else if (k.kType === "c00lkidd") { if (k.abT === 450) triggerWalkspeedOverride(k); if (k.abT === 900) triggerCorruptNature(k, ct); if (k.abT === 1350) { triggerPizzaDelivery(k); k.abT = 0; } }
           else { if (k.abT === 400) use1xMassInfection(k); if (k.abT === 800) use1xEntanglement(k); if (k.abT === 1100 && rejuvenateCharges > 0) { use1xRejuvenate(k); k.abT = 0; } else if (k.abT >= 1200) k.abT = 0; }
         }
@@ -3721,9 +4442,12 @@ function animate() {
         if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.15) {
           k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18); showToast("Walkspeed Override menabrak tembok!", "#f44");
         } else {
+          damageBuildermanStructuresAt(k, 5.5, 32);
           allSurvivors.forEach(function(t){ if (t.alive && checkHitbox(k, t) && !t.isInvulnerable) { applyBurningToTarget(t, 8, k); deliverHitToTarget(t, 32, k); if (k.state !== "KILLING") k.state = "IDLE"; resetCharPose(k); } });
           if (k.dashT <= 0 && k.state === "DASHING") { k.state = "IDLE"; resetCharPose(k); }
         }
+      } else if (isPlayerControlling && k.state === "G666_RUSH") {
+        handleG666RushTick(k, allSurvivors);
       } else if (isPlayerControlling && k.state === "VOID_RUSHING") {
         handleNoliVoidRushTick(k, allSurvivors, true);
       }
@@ -3783,12 +4507,21 @@ function animate() {
             safeTimeout(function(){ ai.cdQ = false; }, 40000);
           }
           if (ai.hp < 70 && !ai.cdE) { ai.cdE = true; ai.hp = Math.min(100, ai.hp + 30); safeTimeout(function(){ ai.cdE = false; }, 70000); }
+        } else if (ai.isBm) {
+          if (dk > 22 && !ai.cdQ && !activeSentries.some(function(s){ return s.owner === ai; })) {
+            ai.cdQ = true; const sm = createSentryMesh(); sm.position.set(ai.position.x + 2.5, 0, ai.position.z); scene.add(sm); tempObjects.push(sm);
+            activeSentries.push({ kind: "SENTRY", group: sm, owner: ai, hp: 30, maxHp: 30, lastTargetTime: 0, fireCd: 0, active: true, isCarried: false, destroyed: false, detectedLock: false });
+          }
+          if (ai.hp < 75 && dk > 22 && !ai.cdE && !activeDispensers.some(function(d){ return d.owner === ai; })) {
+            ai.cdE = true; const dm = createDispenserMesh(); dm.position.set(ai.position.x - 2.5, 0, ai.position.z); scene.add(dm); tempObjects.push(dm);
+            activeDispensers.push({ kind: "DISPENSER", group: dm, owner: ai, hp: 15, maxHp: 15, lastHealTime: 0, healTick: 0, active: true, isCarried: false, destroyed: false });
+          }
         } else {
           if (dk < 10 && !ai.cdE && !ai.isInvulnerable) { ai.cdE = true; ai.isInvulnerable = true; setPartCol(ai.parts.torso, 0x4a5568); safeTimeout(function(){ ai.isInvulnerable = false; setPartCol(ai.parts.torso, 0x0d69ac); safeTimeout(function(){ ai.cdE = false; }, 44000); }, 5000); }
           if (ai.hp < 60 && !ai.cdQ) { ai.cdQ = true; ai.hp = Math.min(100, ai.hp + 20); const nParts = [ai.parts.torso, ai.parts.head, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg]; nParts.forEach(function(p){ setPartOp(p, 0.2); }); safeTimeout(function(){ nParts.forEach(function(p){ setPartOp(p, 1); }); safeTimeout(function(){ ai.cdQ = false; }, 40000); }, 7000); }
         }
         let as = (dk < 35 || ai.isHighlighted) ? 0.21 : 0.14;
-        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
+        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && !ai.isBm && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
         if (ai.isInvulnerable) as = 0.1;
         if ((dk < 35 || ai.isHighlighted) && nearK) {
           const ax = ai.position.x - nearK.position.x, az = ai.position.z - nearK.position.z, d = Math.sqrt(ax * ax + az * az);
