@@ -1825,16 +1825,28 @@ function buildRoundRoster(netCfg) {
   aiSurvivors.forEach(function(a){ scene.remove(a); }); aiSurvivors = [];
   activeKillers.forEach(function(k){ scene.remove(k); }); activeKillers = [];
 
-  if (aiBotsEnabled && (playMode === "AI" || isHost)) {
-    const numAI = isDoubleTrouble ? 11 : 7, types = ["noob", "shed", "007", "builderman"];
+ if (aiBotsEnabled && (playMode === "AI" || isHost)) {
+    const numAI = isDoubleTrouble ? 11 : 7, types = ["noob", "shed", "007", "builderman", "guest1337"];
+    const aiSkinPools = {
+      noob: ["DEFAULT", "PARTY", "SHADOW"],
+      "007": ["DEFAULT", "COOLDAD", "MATRIX"],
+      shed: ["DEFAULT", "TELAMON", "GOLDEN"],
+      builderman: ["DEFAULT"],
+      guest1337: ["DEFAULT", "STEALTH"]
+    };
     for (let i = 0; i < numAI; i++) {
-      const tp = types[i % 4], ai = createR6(tp), ang = (i / numAI) * Math.PI * 2;
-      ai.position.set(Math.cos(ang) * 65, 0, Math.sin(ang) * 65); ai.alive = true; ai.hp = 100;
-      ai.name = (tp === "shed" ? "Shedletsky" : (tp === "007" ? "007n7" : (tp === "builderman" ? "Builderman" : "Noob"))) + " " + (i + 1);
+      const tp = types[i % types.length], ai = createR6(tp), ang = (i / numAI) * Math.PI * 2;
+      const pool = aiSkinPools[tp] || ["DEFAULT"];
+      const chosenSkin = pool[Math.floor(Math.random() * pool.length)];
+      ai.survSkin = chosenSkin;
+      if (tp !== "guest1337") restoreR6Colors(ai, tp, chosenSkin);
+      else if (chosenSkin === "STEALTH") [ai.parts.torso, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg].forEach(function(p){ setPartCol(p, 0x18181b); });
+      ai.position.set(Math.cos(ang) * 65, 0, Math.sin(ang) * 65); ai.alive = true; ai.hp = tp === "guest1337" ? 110 : 100;
+      const baseN = tp === "shed" ? "Shedletsky" : (tp === "007" ? "007n7" : (tp === "builderman" ? "Builderman" : (tp === "guest1337" ? "Guest 1337" : (chosenSkin === "PARTY" ? "Party Noob" : "Noob"))));
+      ai.name = baseN + " " + (i + 1);
       ai.patrolTarget = new THREE.Vector3(); ai.assignedGen = pickRandomIncompleteGen(); scene.add(ai); aiSurvivors.push(ai);
     }
   }
-
   function addK(kt, pz, ab) {
     const k = createR6(kt === "1x1x1x1" ? "1x" : (kt === "Noli" ? "noli" : (kt === "Guest 666" ? "guest666" : "c00lkidd")));
     k.kType = kt; k.name = kt; k.state = "IDLE"; k.atkCD = 0; k.abT = ab; k.dashT = 0; k.speedMult = 1;
@@ -2282,6 +2294,8 @@ function stopEmote(char) {
 }
 function resetCharPose(c) {
   if (!c || !c.parts) return;
+  if (!c.isRagdolled) { c.rotation.x = 0; c.rotation.z = 0; }
+  c.parts.torso.position.y = 3; c.parts.torso.rotation.set(0, 0, 0);
   c.parts.torso.position.y = 3; c.parts.torso.rotation.set(0, 0, 0);
   c.parts.head.position.y = 4.65; c.parts.head.rotation.set(0, 0, 0);
   c.parts.lArm.rotation.set(0, 0, 0); c.parts.rArm.rotation.set(0, 0, 0);
@@ -2738,6 +2752,7 @@ function playKillAnimation(k, v) {
   }
   const cp = createR6(v.is007 ? "007" : (v.isShed ? "shed" : (v.isG1337 ? "guest1337" : (v.isBm ? "builderman" : "noob"))));
   cp.position.copy(v.position); cp.rotation.copy(v.rotation); scene.add(cp); corpses.push(cp); tempObjects.push(cp);
+  if (v.survSkin && !v.isG1337 && !v.isBm) restoreR6Colors(cp, v.is007 ? "007" : (v.isShed ? "shed" : "noob"), v.survSkin);
   v.alive = false; v.visible = false; v.isInvulnerable = false; v.isCastingGui = false; v.isHealingMedkit = false;
   v.parts.c00lguiTab.visible = false; v.parts.fireMesh.visible = false;
   if (v === playerNoob && playerRole === "SURVIVOR") {
@@ -3478,7 +3493,7 @@ setInterval(function(){
     } else if (!isDoubleTrouble && al.length === 1 && !lmsTriggered) {
       lmsTriggered = true; const ls = al[0], b = document.getElementById("lms-banner");
       const isNoobLast = (!ls.is007 && !ls.isShed && !ls.isG1337 && !ls.isBm && (!ls.isRemotePeer || ls.survChar === "NOOB"));
-      const isPartyNoobLast = (ls === playerNoob && survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY") || (ls.isRemotePeer && ls.survChar === "NOOB" && ls.survSkin === "PARTY");
+      const isPartyNoobLast = (ls === playerNoob && survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY") || (ls.survSkin === "PARTY" && (!ls.isRemotePeer || ls.survChar === "NOOB"));
       if (ls.is007 && killerType === "c00lkidd") { lmsMode = "PLEAD"; timerSeconds = 90; b.innerText = "PLEAD\n(FATHER & SON)"; b.style.color = "#fff"; }
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
       else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 105; b.innerText = "REMORSE\n(ABOUT US)"; b.style.color = "#f472b6"; }
@@ -3718,6 +3733,17 @@ function useG666RushDash(k, isEntity) {
   k.state = "G666_RUSH"; k.dashT = 46; k.g666IsEntity = !!isEntity;
   k.parts.torso.rotation.x = 0.35; k.parts.lArm.rotation.set(1.85, 0, 0.2);
 }
+function faceTargetY(obj, targetPos) {
+  const dx = targetPos.x - obj.position.x, dz = targetPos.z - obj.position.z;
+  if (Math.abs(dx) > 0.001 || Math.abs(dz) > 0.001) {
+    obj.rotation.set(0, Math.atan2(-dx, -dz), 0);
+  }
+}
+function setPinned666(target, pinned) {
+  if (!target) return;
+  if (target === playerNoob) isRooted = pinned;
+  else if (!target.isRemotePeer) target.isPinned666 = pinned;
+}
 function useG666Teleport666(k, isEntity) {
   const isP = (!isEntity && k === activeKillers[0] && playerRole === "KILLER");
   if ((isP && cdE) || k.state !== "IDLE" || gameState !== "INGAME") return;
@@ -3726,40 +3752,67 @@ function useG666Teleport666(k, isEntity) {
   if (isP) { cdE = true; animateCD("cd-e", 45, function(){ cdE = false; }); }
   let fur = targets[0], maxD = -1;
   targets.forEach(function(t){ const d = k.position.distanceTo(t.position); if (d > maxD) { maxD = d; fur = t; } });
-  k.state = "CASTING";
+
+  k.state = "CASTING"; k.isAttackAnim = true;
   spawnG666BinaryBurst(k.position, 0xff1122);
   playSFXWithFallback(sfx.g666Tp, function(){ playSynthTone(680, 0.35, "square", 0.18); });
-  const nx = fur.position.x, nz = fur.position.z + 3.0;
-  if (canMoveTo(nx, nz)) k.position.set(nx, 0, nz); else k.position.set(fur.position.x, 0, fur.position.z);
-  k.lookAt(fur.position.x, 0, fur.position.z); k.rotation.y += Math.PI;
+
+  const offsets = [[0, 3.0], [0, -3.0], [3.0, 0], [-3.0, 0], [2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]];
+  let placed = false;
+  for (let oi = 0; oi < offsets.length; oi++) {
+    const tx = fur.position.x + offsets[oi][0], tz = fur.position.z + offsets[oi][1];
+    if (canMoveTo(tx, tz)) { k.position.set(tx, 0, tz); placed = true; break; }
+  }
+  if (!placed) k.position.set(fur.position.x, 0, fur.position.z);
+
+  faceTargetY(k, fur.position);
+  if (isP) camYaw = k.rotation.y;
+
   spawnG666BinaryBurst(k.position, 0xff0000);
-  if (fur === playerNoob) showToast("⚠ GUEST 666 TELEPORT KE KAMU! ⚠", "#ef4444");
+  setPinned666(fur, true);
+  if (fur === playerNoob) showToast("⚠ TERKUNCI OLEH 666! ⚠", "#ef4444");
+
+  k.parts.torso.rotation.y = 0.5; k.parts.lArm.rotation.set(-0.95, 0, -0.35);
   const dmgEach = isEntity ? 7.5 : 15;
+  let cleaned = false;
+  function finish666() {
+    if (cleaned) return; cleaned = true;
+    setPinned666(fur, false);
+    k.isAttackAnim = false;
+    if (k.state === "CASTING") k.state = "IDLE";
+    if (k.state !== "KILLING") resetCharPose(k);
+  }
+  safeTimeout(finish666, 2000);
+
   safeTimeout(function(){
-    if (gameState !== "INGAME" || k.state === "STUNNED") return;
+    if (gameState !== "INGAME" || k.state === "STUNNED") { finish666(); return; }
     playSFXWithFallback(sfx.g666Stab3, function(){ playSynthTone(165, 0.25, "sawtooth", 0.22); });
     let stabs = 0;
-    const iv = safeInterval(function(){
-      if (gameState !== "INGAME" || k.state === "STUNNED" || !fur.alive) {
-        clearInterval(iv); if (k.state === "CASTING") { k.state = "IDLE"; resetCharPose(k); } return;
-      }
+    function doOneStab() {
+      if (cleaned || gameState !== "INGAME" || k.state === "STUNNED" || !fur.alive) { finish666(); return; }
       stabs++;
-      k.parts.lArm.rotation.set(stabs % 2 === 0 ? 2.2 : 1.7, 0, 0.3);
-      spawnVisualHitbox(k, 6.5, 0xff1122);
-      if (k.position.distanceTo(fur.position) < 9.5 && !fur.isInvulnerable) {
-        deliverHitToTarget(fur, dmgEach, k, false);
-        if (stabs === 1) applyCorrupt(fur, 3, 5);
-        if (!fur.alive || fur.hp <= 0) {
-          getAllTargetableSurvivors().forEach(function(s){ if (s.alive && !s.isRemotePeer) applyHighlight(s, 10); });
-          showToast("TARGET TEWAS! SEMUA SURVIVOR TER-HIGHLIGHT!", "#ef4444");
+      k.parts.torso.rotation.y = 0.55; k.parts.torso.rotation.x = -0.1; k.parts.lArm.rotation.set(-1.05, 0, -0.35);
+      safeTimeout(function(){
+        if (cleaned || gameState !== "INGAME" || k.state === "STUNNED" || !fur.alive) { finish666(); return; }
+        faceTargetY(k, fur.position);
+        k.parts.torso.rotation.y = -0.6; k.parts.torso.rotation.x = 0.28; k.parts.lArm.rotation.set(2.25, 0, 0.25);
+        spawnVisualHitbox(k, 6.8, 0xff1122);
+        spawnG666BinaryBurst(fur.position, 0xff1122);
+        if (k.position.distanceTo(fur.position) < 9.5 && !fur.isInvulnerable) {
+          deliverHitToTarget(fur, dmgEach, k, false);
+          if (stabs === 1) applyCorrupt(fur, 3, 5);
+          if (!fur.alive || fur.hp <= 0) {
+            getAllTargetableSurvivors().forEach(function(s){ if (s.alive && !s.isRemotePeer) applyHighlight(s, 10); });
+            showToast("TARGET TEWAS! SEMUA SURVIVOR TER-HIGHLIGHT!", "#ef4444");
+            finish666(); return;
+          }
         }
-      }
-      if (stabs >= 3) {
-        clearInterval(iv);
-        safeTimeout(function(){ if (k.state === "CASTING") { k.state = "IDLE"; resetCharPose(k); } }, 220);
-      }
-    }, 260);
-  }, 420);
+        if (stabs < 3) safeTimeout(doOneStab, 200);
+        else safeTimeout(finish666, 220);
+      }, 130);
+    }
+    doOneStab();
+  }, 280);
 }
 function useG666CorruptionManeuver(k) {
   const isP = (k === activeKillers[0] && playerRole === "KILLER");
@@ -4029,7 +4082,7 @@ function triggerPizzaDelivery(k) {
   })(i); }
 }
 
-function checkHitbox(k, t, len) { if (len === undefined) len = 5.5; const r = t.position.clone().sub(k.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -k.rotation.y); return Math.abs(r.x) <= 2.3 && r.y >= -1 && r.y <= 5.5 && r.z <= 0.5 && r.z >= -len; }
+function checkHitbox(k, t, len, wid) { if (len === undefined) len = 5.5; if (wid === undefined) wid = 2.3; const r = t.position.clone().sub(k.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -k.rotation.y); return Math.abs(r.x) <= wid && r.y >= -1 && r.y <= 5.5 && r.z <= 1.0 && r.z >= -len; }
 function animateWalkingLimbs(g, s) {
   if (g.isRagdolled) return;
   g.walkCycle += s;
@@ -4046,14 +4099,26 @@ function moveAISmart(e, dx, dz, spd) {
 
 function handleG666RushTick(k, allSurvs) {
   k.dashT--;
+  const isP = (!k.g666IsEntity && k === activeKillers[0] && playerRole === "KILLER");
+  if (!isP && allSurvs.length > 0) {
+    let ct = allSurvs[0], md = 9999;
+    allSurvs.forEach(function(t){ if (t.alive && !t.isUndetectable) { const d = t.position.distanceTo(k.position); if (d < md) { md = d; ct = t; } } });
+    if (ct) {
+      const ang = Math.atan2(-(ct.position.x - k.position.x), -(ct.position.z - k.position.z));
+      const diff = ((ang - k.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      k.rotation.y += Math.max(-0.06, Math.min(0.06, diff));
+    }
+  }
   const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
   moveWithCollision(k, fwd.x * 1.12, fwd.z * 1.12); animateWalkingLimbs(k, 0.36);
   if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.12) {
     k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18); return;
   }
   const dmg = k.g666IsEntity ? 15 : 30;
-  damageBuildermanStructuresAt(k, 5.5, dmg);
+  damageBuildermanStructuresAt(k, 5.8, dmg);
   for (let i = 0; i < allSurvs.length; i++) {
+    const s = allSurvs[i];
+    if (s.alive && checkHitbox(k, s, 6.6, 3.0) && !s.isInvulnerable) {
     const s = allSurvs[i];
     if (s.alive && checkHitbox(k, s, 6.2) && !s.isInvulnerable) {
       playSFXWithFallback(sfx.g666Slash, function(){ playSynthTone(150, 0.2, "sawtooth", 0.22); });
@@ -4382,7 +4447,7 @@ function animate() {
       if (!ct) return;
       if (ent.state === "G666_RUSH") { handleG666RushTick(ent, allSurvivors); return; }
       if (ent.state === "IDLE") {
-        ent.lookAt(ct.position.x, 0, ct.position.z); ent.rotation.y += Math.PI;
+       faceTargetY(ent, ct.position);
         const ex = ct.position.x - ent.position.x, ez = ct.position.z - ent.position.z, ed = Math.sqrt(ex * ex + ez * ez);
         if (ed > 3.5) { moveAISmart(ent, ex / ed, ez / ed, 0.24); animateWalkingLimbs(ent, 0.22); }
         ent.abT++;
@@ -4400,7 +4465,7 @@ function animate() {
       const isPlayerControlling = (playerRole === "KILLER" && kIdx === 0);
 
       if (!isPlayerControlling && ct && k.state !== "KILLING" && k.state !== "STUNNED" && k.state !== "SLAMMING") {
-        if (k.state !== "SUMMONING" && k.state !== "CASTING" && k.state !== "OBSERVANT" && k.state !== "OBSERVANT_WINDUP" && k.state !== "G666_RUSH") { k.lookAt(ct.position.x, 0, ct.position.z); k.rotation.y += Math.PI; }
+        if (k.state !== "SUMMONING" && k.state !== "CASTING" && k.state !== "OBSERVANT" && k.state !== "OBSERVANT_WINDUP" && k.state !== "G666_RUSH") { faceTargetY(k, ct.position); }
         if (k.state === "DASHING") {
           k.dashT--; const f = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
           moveWithCollision(k, f.x * 1.15, f.z * 1.15);
@@ -4418,7 +4483,13 @@ function animate() {
         } else if (k.state === "IDLE") {
           const kx = ct.position.x - k.position.x, kz = ct.position.z - k.position.z, kd = Math.sqrt(kx * kx + kz * kz);
           if (kd > 3.5) { moveAISmart(k, kx / kd, kz / kd, 0.25 * k.speedMult); animateWalkingLimbs(k, 0.22); }
-          const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : (k.kType === "Guest 666" ? 6.8 : 5.5));
+         const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : (k.kType === "Guest 666" ? 7.4 : 5.5));
+          const hitWid = k.kType === "Guest 666" ? 3.2 : 2.3;
+          const hitTarget = allSurvivors.find(function(s){ return s.alive && checkHitbox(k, s, hitLen, hitWid); });
+          if (k.atkCD <= 0 && hitTarget) {
+            k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : (k.kType === "Guest 666" ? 85 : 105));
+            if (k.kType === "Noli") useNoliStab(k);
+            else if (k.kType === "Guest 666") useG666Slash(k);
           const hitTarget = allSurvivors.find(function(s){ return s.alive && checkHitbox(k, s, hitLen); });
           if (k.atkCD <= 0 && hitTarget) {
             k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : 105);
@@ -4486,7 +4557,7 @@ function animate() {
 
     if (playMode === "AI" || isHost) {
       aiSurvivors.forEach(function(ai){
-        if (!ai.alive || ai.isCastingGui || ai.isHealingMedkit || ai.isRagdolled) return;
+        if (!ai.alive || ai.isCastingGui || ai.isHealingMedkit || ai.isRagdolled || ai.isPinned666) return;
         mapItems.forEach(function(it){ if (it.active && it.type !== "GEAR" && ai.position.distanceTo(it.mesh.position) < 3) { if (it.type === "COLA" && ai.invCola < 1) { it.active = false; it.mesh.visible = false; ai.invCola = 1; } else if (it.type === "MEDKIT" && ai.invMedkit < 1) { it.active = false; it.mesh.visible = false; ai.invMedkit = 1; } } });
         let nearK = activeKillers[0], dk = 9999; activeKillers.forEach(function(k){ const d = ai.position.distanceTo(k.position); if (d < dk) { dk = d; nearK = k; } });
         if (ai.invMedkit > 0 && ai.hp < 65 && dk > 25) { ai.invMedkit--; ai.isHealingMedkit = true; safeTimeout(function(){ if (ai.alive) ai.hp = Math.min(100, ai.hp + 80); ai.isHealingMedkit = false; }, 8000); return; }
@@ -4516,12 +4587,18 @@ function animate() {
             ai.cdE = true; const dm = createDispenserMesh(); dm.position.set(ai.position.x - 2.5, 0, ai.position.z); scene.add(dm); tempObjects.push(dm);
             activeDispensers.push({ kind: "DISPENSER", group: dm, owner: ai, hp: 15, maxHp: 15, lastHealTime: 0, healTick: 0, active: true, isCarried: false, destroyed: false });
           }
+       } else if (ai.isG1337) {
+          if (dk < 6.5 && !ai.cdR && nearK && nearK.state === "IDLE") {
+            ai.cdR = true; nearK.speedMult = 0.6;
+            safeTimeout(function(){ if (nearK) nearK.speedMult = 1; }, 2000);
+            safeTimeout(function(){ ai.cdR = false; }, 45000);
+          }
         } else {
-          if (dk < 10 && !ai.cdE && !ai.isInvulnerable) { ai.cdE = true; ai.isInvulnerable = true; setPartCol(ai.parts.torso, 0x4a5568); safeTimeout(function(){ ai.isInvulnerable = false; setPartCol(ai.parts.torso, 0x0d69ac); safeTimeout(function(){ ai.cdE = false; }, 44000); }, 5000); }
+          if (dk < 10 && !ai.cdE && !ai.isInvulnerable) { ai.cdE = true; ai.isInvulnerable = true; setPartCol(ai.parts.torso, 0x4a5568); safeTimeout(function(){ ai.isInvulnerable = false; restoreR6Colors(ai, "noob", ai.survSkin || "DEFAULT"); safeTimeout(function(){ ai.cdE = false; }, 44000); }, 5000); }
           if (ai.hp < 60 && !ai.cdQ) { ai.cdQ = true; ai.hp = Math.min(100, ai.hp + 20); const nParts = [ai.parts.torso, ai.parts.head, ai.parts.lArm, ai.parts.rArm, ai.parts.lLeg, ai.parts.rLeg]; nParts.forEach(function(p){ setPartOp(p, 0.2); }); safeTimeout(function(){ nParts.forEach(function(p){ setPartOp(p, 1); }); safeTimeout(function(){ ai.cdQ = false; }, 40000); }, 7000); }
         }
         let as = (dk < 35 || ai.isHighlighted) ? 0.21 : 0.14;
-        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && !ai.isBm && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
+        if (dk < 30 && ai.invCola > 0) { ai.invCola--; as = 0.29; } else if (!ai.is007 && !ai.isShed && !ai.isBm && !ai.isG1337 && dk < 30 && !ai.cdR) { ai.cdR = true; as = 0.28; safeTimeout(function(){ ai.cdR = false; }, 50000); }
         if (ai.isInvulnerable) as = 0.1;
         if ((dk < 35 || ai.isHighlighted) && nearK) {
           const ax = ai.position.x - nearK.position.x, az = ai.position.z - nearK.position.z, d = Math.sqrt(ax * ax + az * az);
