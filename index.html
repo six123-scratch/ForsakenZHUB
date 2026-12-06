@@ -877,9 +877,10 @@ const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerH
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
 catch (e1) {
-  try { renderer = new THREE.WebGLRenderer({ antialias: false }); }
+  try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: false }); }
   catch (e2) { alert("WebGL browser sedang penuh! Tutup & buka ulang browser lalu buka lagi."); throw e2; }
 }
+window.addEventListener("beforeunload", function(){ try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} });
 renderer.setSize(window.innerWidth, window.innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.AmbientLight(0x7c8aa6, 0.95));
