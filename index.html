@@ -3495,7 +3495,7 @@ setInterval(function(){
       const isPartyNoobLast = (ls === playerNoob && survivorChar === "NOOB" && survivorSkins.NOOB === "PARTY") || (ls.survSkin === "PARTY" && (!ls.isRemotePeer || ls.survChar === "NOOB"));
       if (ls.is007 && killerType === "c00lkidd") { lmsMode = "PLEAD"; timerSeconds = 90; b.innerText = "PLEAD\n(FATHER & SON)"; b.style.color = "#fff"; }
       else if (ls.isShed && killerType === "1x1x1x1") { lmsMode = "HATRED"; timerSeconds = 90; b.innerText = "CREATION OF HATRED"; b.style.color = "#0f4"; }
-      else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 105; b.innerText = "REMORSE\n(ABOUT US)"; b.style.color = "#f472b6"; }
+      else if (killerType === "Guest 666" && isPartyNoobLast) { lmsMode = "REMORSE"; timerSeconds = 105; b.innerText = "REMORSE\n(PAST MEMORIES)"; b.style.color = "#f472b6"; }
       else if (killerType === "Guest 666" && isNoobLast) { lmsMode = "DEAD_RINGER"; timerSeconds = 94; b.innerText = "DEAD RINGER"; b.style.color = "#ef4444"; }
       else { lmsMode = "NORMAL"; timerSeconds = 75; b.innerText = "LAST MAN STANDING!"; b.style.color = "#f00"; }
       b.style.display = "block"; safeTimeout(function(){ b.style.display = "none"; }, 5500);
@@ -4453,7 +4453,7 @@ function animate() {
       }
     });
 
-    activeKillers.forEach(function(k, kIdx){
+   activeKillers.forEach(function(k, kIdx){
       let ct = detectTargets.find(function(t){ return t.isHighlighted; }) || null;
       if (!ct) { let md = 9999; detectTargets.forEach(function(t){ const d = t.position.distanceTo(k.position); if (d < md) { md = d; ct = t; } }); }
       const gNear = detectTargets.find(function(t){ return (t === playerNoob && survivorChar === "GUEST1337") && t.position.distanceTo(k.position) < 18; });
@@ -4461,20 +4461,54 @@ function animate() {
       if (!ct && allSurvivors.length > 0) ct = allSurvivors[0];
       const isPlayerControlling = (playerRole === "KILLER" && kIdx === 0);
 
-      const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : (k.kType === "Guest 666" ? 7.4 : 5.5));
+      if (!isPlayerControlling && ct && k.state !== "KILLING" && k.state !== "STUNNED" && k.state !== "SLAMMING") {
+        if (k.state !== "SUMMONING" && k.state !== "CASTING" && k.state !== "OBSERVANT" && k.state !== "OBSERVANT_WINDUP" && k.state !== "G666_RUSH") { faceTargetY(k, ct.position); }
+        if (k.state === "DASHING") {
+          k.dashT--; const f = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
+          moveWithCollision(k, f.x * 1.15, f.z * 1.15);
+          if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.15) {
+            k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18);
+          } else {
+            damageBuildermanStructuresAt(k, 5.5, 32);
+            allSurvivors.forEach(function(t){ if (t.alive && checkHitbox(k, t) && !t.isInvulnerable) { applyBurningToTarget(t, 8, k); deliverHitToTarget(t, 32, k); if (k.state !== "KILLING") k.state = "IDLE"; resetCharPose(k); } });
+            if (k.dashT <= 0 && k.state === "DASHING") { k.state = "IDLE"; resetCharPose(k); }
+          }
+        } else if (k.state === "G666_RUSH") {
+          handleG666RushTick(k, allSurvivors);
+        } else if (k.state === "VOID_RUSHING") {
+          handleNoliVoidRushTick(k, allSurvivors, false);
+        } else if (k.state === "IDLE") {
+          const kx = ct.position.x - k.position.x, kz = ct.position.z - k.position.z, kd = Math.sqrt(kx * kx + kz * kz);
+          if (kd > 3.5) { moveAISmart(k, kx / kd, kz / kd, 0.25 * k.speedMult); animateWalkingLimbs(k, 0.22); }
+          const hitLen = k.kType === "1x1x1x1" ? 7.5 : (k.kType === "Noli" ? 8 : (k.kType === "Guest 666" ? 7.4 : 5.5));
           const hitWid = k.kType === "Guest 666" ? 3.2 : 2.3;
           const hitTarget = allSurvivors.find(function(s){ return s.alive && checkHitbox(k, s, hitLen, hitWid); });
           if (k.atkCD <= 0 && hitTarget) {
             k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : (k.kType === "Guest 666" ? 85 : 105));
             if (k.kType === "Noli") useNoliStab(k);
             else if (k.kType === "Guest 666") useG666Slash(k);
-          const hitTarget = allSurvivors.find(function(s){ return s.alive && checkHitbox(k, s, hitLen); });
-          if (k.atkCD <= 0 && hitTarget) {
-            k.atkCD = k.kType === "1x1x1x1" ? 105 : (k.kType === "Noli" ? 95 : 105);
-            if (k.kType === "Noli") useNoliStab(k);
-            else if (k.kType === "Guest 666") useG666Slash(k);
             else { playKillerSlashAnim(k); safeTimeout(function(){ damageBuildermanStructuresAt(k, hitLen, k.kType === "1x1x1x1" ? 20 : 26.5); allSurvivors.forEach(function(s){ if (s.alive && checkHitbox(k, s, hitLen) && !s.isInvulnerable) { const dmg = k.kType === "1x1x1x1" ? 20 : 26.5; if (k.kType === "1x1x1x1") { applyGlitched(s, 5); applyPoison(s, 1, 5); } deliverHitToTarget(s, dmg, k, true); } }); }, 150); }
           }
+          k.abT++;
+          if (k.kType === "Guest 666") {
+            if (k.abT === 360) useG666RushDash(k, false);
+            if (k.abT === 760) useG666Teleport666(k, false);
+            if (k.abT === 1120) useG666CorruptionManeuver(k);
+            if (k.abT >= 1480) { useG666Entity(k); k.abT = 0; }
+          } else if (k.kType === "Noli") { if (k.abT === 380) useNoliVoidRush(k); if (k.abT === 760) useNoliNova(k); if (k.abT === 1160) { useNoliObservant(k); k.abT = 0; } }
+          else if (k.kType === "c00lkidd") { if (k.abT === 450) triggerWalkspeedOverride(k); if (k.abT === 900) triggerCorruptNature(k, ct); if (k.abT === 1350) { triggerPizzaDelivery(k); k.abT = 0; } }
+          else { if (k.abT === 400) use1xMassInfection(k); if (k.abT === 800) use1xEntanglement(k); if (k.abT === 1100 && rejuvenateCharges > 0) { use1xRejuvenate(k); k.abT = 0; } else if (k.abT >= 1200) k.abT = 0; }
+        }
+      } else if (isPlayerControlling && k.state === "DASHING") {
+        k.dashT--; const f = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), k.rotation.y), px = k.position.x, pz = k.position.z;
+        moveWithCollision(k, f.x * 1.15, f.z * 1.15);
+        if (Math.hypot(k.position.x - px, k.position.z - pz) < 0.15) {
+          k.state = "IDLE"; resetCharPose(k); playSynthTone(95, 0.28, "sawtooth", 0.18); showToast("Walkspeed Override menabrak tembok!", "#f44");
+        } else {
+          damageBuildermanStructuresAt(k, 5.5, 32);
+          allSurvivors.forEach(function(t){ if (t.alive && checkHitbox(k, t) && !t.isInvulnerable) { applyBurningToTarget(t, 8, k); deliverHitToTarget(t, 32, k); if (k.state !== "KILLING") k.state = "IDLE"; resetCharPose(k); } });
+          if (k.dashT <= 0 && k.state === "DASHING") { k.state = "IDLE"; resetCharPose(k); }
+        }
       } else if (isPlayerControlling && k.state === "G666_RUSH") {
         handleG666RushTick(k, allSurvivors);
       } else if (isPlayerControlling && k.state === "VOID_RUSHING") {
