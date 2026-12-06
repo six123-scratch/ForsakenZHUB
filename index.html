@@ -3434,7 +3434,8 @@ function startNewRound(netCfg) {
   document.getElementById("gen-status").innerText = "Generator Selesai: 0 / 5";
 
 if (playerRole === "SURVIVOR") { rebuildPlayerNoobMesh(); playerNoob.hp = getPlayerMaxHP(); playerNoob.alive = true; playerNoob.visible = true; playerNoob.isGhostInvis = false; playerNoob.isRagdolled = false; playerNoob.rotation.set(0, 0, 0); playerNoob.isInvulnerable = false; playerNoob.isUndetectable = false; playerNoob.hallucinationLvl = 0; playerNoob.parts.fireMesh.visible = false; updatePlayerBarsUI(); playerNoob.position.set((Math.random() - 0.5) * 18, 0, (Math.random() - 0.5) * 18); }
-
+else { playerNoob.alive = false; playerNoob.visible = false; playerNoob.position.set(0, LOBBY_FLOOR_Y + 1.2, 14); }
+  buildRoundRoster({ aiKiller: aiKillerFlag }); spawnNoliFakeGenerators();
   playKillerIntroCutscene(function(){
     gameState = "INGAME"; timerSeconds = 180;
     if (playerRole === "KILLER" && killerType === "1x1x1x1") { cdR = true; animateCD("cd-r", 12.5, function(){ cdR = false; }); }
