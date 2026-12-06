@@ -1561,7 +1561,7 @@ function createR6(charType) {
   lArm.f3xLabel = "Tangan Kiri"; rArm.f3xLabel = "Tangan Kanan";
   lLeg.f3xLabel = "Kaki Kiri"; rLeg.f3xLabel = "Kaki Kanan";
   g.is007 = is007; g.isShed = isShed; g.isG1337 = isG1337; g.isBm = isBm; g.isG666 = isG666;
-  g.isHighlighted = false; g.isUndetectable = false; g.hp = isG1337 ? 110 : 100; g.isInvulnerable = false; g.walkCycle = 0;
+  g.alive = true; g.isHighlighted = false; g.isUndetectable = false; g.hp = isG1337 ? 110 : 100; g.isInvulnerable = false; g.walkCycle = 0;
   g.cdQ = false; g.cdE = false; g.cdR = false; g.isCastingGui = false; g.invCola = 0; g.invMedkit = 0; g.isHealingMedkit = false; g.genWorkTimer = 0; g.assignedGen = null; g.isGlitched = false; g.hallucinationLvl = 0;
   g.isAttackAnim = false; g.isRagdolled = false; g.isSlamming = false; g.targetYaw = 0;
   return g;
@@ -1811,13 +1811,13 @@ function applyPlayerAppearance() {
   }
 }
 function rebuildPlayerNoobMesh() {
-  const pos = playerNoob.position.clone(), rot = playerNoob.rotation.y, vis = playerNoob.visible;
+  const pos = playerNoob.position.clone(), rot = playerNoob.rotation.y, vis = playerNoob.visible, wasAlive = playerNoob.alive;
   scene.remove(playerNoob);
   const tp = (gameState === "LOBBY" && playerRole === "KILLER")
     ? (killerType === "1x1x1x1" ? "1x" : (killerType === "Noli" ? "noli" : (killerType === "Guest 666" ? "guest666" : "c00lkidd")))
     : (survivorChar === "007n7" ? "007" : (survivorChar === "SHEDLETSKY" ? "shed" : (survivorChar === "GUEST1337" ? "guest1337" : (survivorChar === "BUILDERMAN" ? "builderman" : "noob"))));
   playerNoob = createR6(tp);
-  playerNoob.name = "Kamu"; playerNoob.position.copy(pos); playerNoob.rotation.y = rot; playerNoob.visible = vis;
+ playerNoob.name = "Kamu"; playerNoob.position.copy(pos); playerNoob.rotation.y = rot; playerNoob.visible = vis; playerNoob.alive = (wasAlive !== undefined) ? wasAlive : true;
   scene.add(playerNoob);
   if (!(gameState === "LOBBY" && playerRole === "KILLER")) applyPlayerAppearance();
 }
@@ -3433,9 +3433,7 @@ function startNewRound(netCfg) {
   generators.forEach(function(g){ g.stage = 0; g.gearsInserted = 0; g.done = false; g.lamp.material.color.setHex(0xff0000); });
   document.getElementById("gen-status").innerText = "Generator Selesai: 0 / 5";
 
-  if (playerRole === "SURVIVOR") { playerNoob.hp = getPlayerMaxHP(); playerNoob.alive = true; playerNoob.visible = true; playerNoob.isGhostInvis = false; playerNoob.isRagdolled = false; playerNoob.rotation.set(0, 0, 0); playerNoob.isInvulnerable = false; playerNoob.isUndetectable = false; playerNoob.hallucinationLvl = 0; playerNoob.parts.fireMesh.visible = false; updatePlayerBarsUI(); playerNoob.position.set((Math.random() - 0.5) * 18, 0, (Math.random() - 0.5) * 18); rebuildPlayerNoobMesh(); }
-  else { playerNoob.alive = false; playerNoob.visible = false; playerNoob.position.set(0, LOBBY_FLOOR_Y + 1.2, 14); }
-  buildRoundRoster({ aiKiller: aiKillerFlag }); spawnNoliFakeGenerators();
+if (playerRole === "SURVIVOR") { rebuildPlayerNoobMesh(); playerNoob.hp = getPlayerMaxHP(); playerNoob.alive = true; playerNoob.visible = true; playerNoob.isGhostInvis = false; playerNoob.isRagdolled = false; playerNoob.rotation.set(0, 0, 0); playerNoob.isInvulnerable = false; playerNoob.isUndetectable = false; playerNoob.hallucinationLvl = 0; playerNoob.parts.fireMesh.visible = false; updatePlayerBarsUI(); playerNoob.position.set((Math.random() - 0.5) * 18, 0, (Math.random() - 0.5) * 18); }
 
   playKillerIntroCutscene(function(){
     gameState = "INGAME"; timerSeconds = 180;
@@ -4082,7 +4080,7 @@ function triggerPizzaDelivery(k) {
   })(i); }
 }
 
-function checkHitbox(k, t, len, wid) { if (len === undefined) len = 5.5; if (wid === undefined) wid = 2.3; const r = t.position.clone().sub(k.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -k.rotation.y); return Math.abs(r.x) <= wid && r.y >= -1 && r.y <= 5.5 && r.z <= 1.0 && r.z >= -len; }
+function checkHitbox(k, t, len, wid) { if (len === undefined) len = 5.5; if (wid === undefined) wid = 2.3; const r = t.position.clone().sub(k.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -k.rotation.y); return Math.abs(r.x) <= wid && r.y >= -1 && r.y <= 5.5 && r.z <= 1.8 && r.z >= -len; }
 function animateWalkingLimbs(g, s) {
   if (g.isRagdolled) return;
   g.walkCycle += s;
